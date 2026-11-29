@@ -32,7 +32,7 @@ export interface BillingSummarySlaCredit {
      */
     month: string;
     /**
-     * The credit off the next renewal
+     * The credit off the next renewal, with any earlier SLA credit it was combined with
      */
     amount: Money;
     /**
