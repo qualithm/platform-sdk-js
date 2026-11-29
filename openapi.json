@@ -12411,7 +12411,7 @@
                     "description": "The month the SLA was missed, as YYYY-MM"
                   },
                   "amount": {
-                    "description": "The credit off the next renewal",
+                    "description": "The credit off the next renewal, with any earlier SLA credit it was combined with",
                     "$ref": "#/components/schemas/Money"
                   },
                   "state": {
