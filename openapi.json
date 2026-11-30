@@ -3,7 +3,7 @@
   "info": {
     "title": "Qualithm Platform API",
     "version": "1",
-    "description": "Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. List routes page with `page` and `limit`.\n\nA request body with a field the endpoint doesn't define is refused with 400 `bad_request`, naming the field.\n\n## IDs\n\nEvery ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone's name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.\n\n| Kind | Code | Zoned | Old prefix |\n| ---- | ---- | ----- | ---------- |\n| account | `acc` | No |  |\n| API token | `tok` | No |  |\n| audit event | `aud` | No | `evt_` |\n| billing adjustment | `adj` | No |  |\n| device authority | `dca` | No | `auth_` |\n| automation | `aut` | Yes |  |\n| campaign | `cmp` | No | `cmpn_` |\n| capability | `cap` | Yes |  |\n| command | `cmd` | Yes |  |\n| credential | `crd` | Yes | `cred_` |\n| dashboard | `dsh` | Yes | `dash_` |\n| device | `dvc` | Yes | `dev_` |\n| email dispatch | `eml` | No |  |\n| claim code | `enr` | Yes |  |\n| invite | `ivt` | No |  |\n| invoice | `inv` | No |  |\n| legal document | `lgl` | No | `doc_` |\n| member | `mbr` | No | `mem_` |\n| OAuth authorization code | `oac` | No |  |\n| OAuth grant | `ogr` | No |  |\n| OAuth token | `oat` | No | `otk_` |\n| one-time code | `otc` | No | `otp_` |\n| team plan | `pln` | No | `plan_` |\n| push dispatch | `psh` | No |  |\n| push subscription | `psb` | No | `sub_` |\n| automation run | `run` | Yes |  |\n| scope | `scp` | Yes | `spc_` |\n| session | `ses` | No |  |\n| SLA credit | `slc` | No |  |\n| stats digest | `dig` | No | `dgst_` |\n| Polar event | `pev` | No |  |\n| team | `tem` | No | `tm_` |\n| team event | `tev` | No |  |\n| uptime record | `upt` | No |  |\n| usage rollup | `usg` | No | `use_` |\n| team preference | `wks` | No |  |"
+    "description": "Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page.\n\nA request body with a field the endpoint doesn't define is refused with 400 `bad_request`, naming the field.\n\n## IDs\n\nEvery ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone's name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.\n\n| Kind | Code | Zoned | Old prefix |\n| ---- | ---- | ----- | ---------- |\n| account | `acc` | No |  |\n| API token | `tok` | No |  |\n| audit event | `aud` | No | `evt_` |\n| billing adjustment | `adj` | No |  |\n| device authority | `dca` | No | `auth_` |\n| automation | `aut` | Yes |  |\n| campaign | `cmp` | No | `cmpn_` |\n| capability | `cap` | Yes |  |\n| command | `cmd` | Yes |  |\n| credential | `crd` | Yes | `cred_` |\n| dashboard | `dsh` | Yes | `dash_` |\n| device | `dvc` | Yes | `dev_` |\n| email dispatch | `eml` | No |  |\n| claim code | `enr` | Yes |  |\n| invite | `ivt` | No |  |\n| invoice | `inv` | No |  |\n| legal document | `lgl` | No | `doc_` |\n| member | `mbr` | No | `mem_` |\n| OAuth authorization code | `oac` | No |  |\n| OAuth grant | `ogr` | No |  |\n| OAuth token | `oat` | No | `otk_` |\n| one-time code | `otc` | No | `otp_` |\n| team plan | `pln` | No | `plan_` |\n| push dispatch | `psh` | No |  |\n| push subscription | `psb` | No | `sub_` |\n| automation run | `run` | Yes |  |\n| scope | `scp` | Yes | `spc_` |\n| session | `ses` | No |  |\n| SLA credit | `slc` | No |  |\n| stats digest | `dig` | No | `dgst_` |\n| Polar event | `pev` | No |  |\n| team | `tem` | No | `tm_` |\n| team event | `tev` | No |  |\n| uptime record | `upt` | No |  |\n| usage rollup | `usg` | No | `use_` |\n| team preference | `wks` | No |  |"
   },
   "paths": {
     "/v1/teams/{teamId}/api-tokens/{tokenId}": {
@@ -2461,21 +2461,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -2579,21 +2568,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -2697,21 +2675,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -2938,21 +2905,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -3264,21 +3220,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -3684,21 +3629,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -3813,21 +3747,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -4054,21 +3977,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -4295,21 +4207,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -4425,21 +4326,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -4666,21 +4556,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -4805,21 +4684,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -5034,21 +4902,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -5400,21 +5257,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -5665,21 +5511,10 @@
         ],
         "parameters": [
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -5798,21 +5633,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -5942,21 +5766,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -6242,21 +6055,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -6438,21 +6240,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -6669,21 +6460,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -6878,21 +6658,10 @@
         ],
         "parameters": [
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -7134,21 +6903,10 @@
             }
           },
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, from 1. Default 1. Ignored with `cursor`.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "format": "int64"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 20, or 50 with `cursor`.",
+            "description": "Items per page, 1 to 100. Default 20 on the first page and 50 after it.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -8764,21 +8522,11 @@
       "TeamPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Team"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -8793,9 +8541,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -8860,21 +8606,11 @@
       "TeamMemberPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TeamMember"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -8889,9 +8625,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -9037,21 +8771,11 @@
       "TeamInvitePage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TeamInvite"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -9066,9 +8790,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -9278,21 +9000,11 @@
       "ApiTokenPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ApiToken"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -9307,9 +9019,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -9529,21 +9239,11 @@
       "CredentialPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Credential"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -9558,9 +9258,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -9700,21 +9398,11 @@
       "AuthorityPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Authority"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -9729,9 +9417,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -9886,21 +9572,11 @@
       "EnrollmentPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Enrollment"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -9915,9 +9591,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -10185,21 +9859,11 @@
       "AutomationPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Automation"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -10214,9 +9878,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -10358,21 +10020,11 @@
       "AutomationRunPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AutomationRun"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -10387,9 +10039,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -11051,21 +10701,11 @@
       "DashboardPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Dashboard"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -11080,9 +10720,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -11284,21 +10922,11 @@
       "DevicePage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Device"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -11313,9 +10941,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -11409,21 +11035,11 @@
       "DeviceStatePage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DeviceState"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -11438,9 +11054,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -11511,21 +11125,11 @@
       "ScopePage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Scope"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -11540,9 +11144,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -11625,21 +11227,11 @@
       "DeviceCommandPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DeviceCommand"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -11654,9 +11246,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -11911,21 +11501,11 @@
       "SessionPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Session"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -11940,9 +11520,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -12000,22 +11578,12 @@
       "RoleAssignmentPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RoleAssignment"
             }
           },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
-          },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
             "anyOf": [
@@ -12029,30 +11597,18 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
       "CapabilityPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Capability"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -12067,9 +11623,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -12150,21 +11704,11 @@
       "AuditEventPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AuditEvent"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -12179,9 +11723,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -12533,21 +12075,11 @@
       "InvoicePage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Invoice"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -12562,9 +12094,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
@@ -12823,21 +12353,11 @@
       "TelemetryPointPage": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "description": "This page's number, from 1",
-            "format": "int64"
-          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TelemetryPoint"
             }
-          },
-          "last": {
-            "type": "integer",
-            "description": "The last page's number",
-            "format": "int64"
           },
           "nextCursor": {
             "description": "Pass as `cursor` to read the next page; `null` on the last page",
@@ -12852,9 +12372,7 @@
           }
         },
         "required": [
-          "current",
           "items",
-          "last",
           "nextCursor"
         ]
       },
