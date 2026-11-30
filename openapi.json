@@ -13824,7 +13824,7 @@
       "apiToken": {
         "type": "http",
         "scheme": "bearer",
-        "bearerFormat": "qmt_…",
+        "bearerFormat": "qm_tok_…",
         "description": "An API token, created with `POST /api-tokens` and pinned to one team."
       }
     }
