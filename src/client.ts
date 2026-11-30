@@ -6,7 +6,7 @@ export const DEFAULT_BASE_URL = "https://api.qualithm.com"
 
 /** How a `PlatformClient` reaches the API. Every field is optional. */
 export type PlatformClientConfig = {
-  /** An API token (`qmt_…`). Defaults to `QUALITHM_API_TOKEN`. */
+  /** An API token (`qm_tok_…`). Defaults to `QUALITHM_API_TOKEN`. */
   token?: string
   /** The API's base URL. Defaults to `QUALITHM_API_URL`, else the production API. */
   baseUrl?: string

@@ -44,17 +44,17 @@ describe("PlatformClient", () => {
   it("sends the token as a bearer header to the production API by default", async () => {
     vi.stubEnv("QUALITHM_API_URL", "")
     const { fetch, calls } = stubFetch(200, { data: { items: [], nextCursor: null } })
-    const platform = new PlatformClient({ token: "qmt_test", fetch })
+    const platform = new PlatformClient({ token: "qm_tok_test", fetch })
 
     const page = await platform.api(DevicesApi).listDevices({ teamId, limit: 10, cursor: "c1" })
 
     expect(page.data.items).toEqual([])
     expect(calls[0]?.url).toBe(`${DEFAULT_BASE_URL}/v1/teams/${teamId}/devices?limit=10&cursor=c1`)
-    expect(new Headers(calls[0]?.init.headers).get("Authorization")).toBe("Bearer qmt_test")
+    expect(new Headers(calls[0]?.init.headers).get("Authorization")).toBe("Bearer qm_tok_test")
   })
 
   it("reads the token and base URL from the environment", async () => {
-    vi.stubEnv("QUALITHM_API_TOKEN", "qmt_env")
+    vi.stubEnv("QUALITHM_API_TOKEN", "qm_tok_env")
     vi.stubEnv("QUALITHM_API_URL", "https://api.dev.qualithm.com/")
     const { fetch, calls } = stubFetch(200, { data: device })
 
@@ -66,15 +66,15 @@ describe("PlatformClient", () => {
     expect(calls[0]?.url).toBe(
       `https://api.dev.qualithm.com/v1/teams/${teamId}/devices/${device.id}`
     )
-    expect(new Headers(calls[0]?.init.headers).get("Authorization")).toBe("Bearer qmt_env")
+    expect(new Headers(calls[0]?.init.headers).get("Authorization")).toBe("Bearer qm_tok_env")
   })
 
   it("prefers the config over the environment", async () => {
-    vi.stubEnv("QUALITHM_API_TOKEN", "qmt_env")
+    vi.stubEnv("QUALITHM_API_TOKEN", "qm_tok_env")
     vi.stubEnv("QUALITHM_API_URL", "https://api.dev.qualithm.com")
     const { fetch, calls } = stubFetch(200, { status: "ok" })
 
-    await new PlatformClient({ token: "qmt_arg", baseUrl: "http://localhost:3000", fetch })
+    await new PlatformClient({ token: "qm_tok_arg", baseUrl: "http://localhost:3000", fetch })
       .api(HealthApi)
       .getHealthz()
 
@@ -95,7 +95,7 @@ describe("PlatformClient", () => {
   })
 
   it("creates each API class once", () => {
-    const platform = new PlatformClient({ token: "qmt_test" })
+    const platform = new PlatformClient({ token: "qm_tok_test" })
     expect(platform.api(DevicesApi)).toBe(platform.api(DevicesApi))
   })
 })
@@ -103,7 +103,7 @@ describe("PlatformClient", () => {
 describe("PlatformError", () => {
   async function failure(status: number, body: unknown): Promise<PlatformError> {
     const { fetch } = stubFetch(status, body)
-    const platform = new PlatformClient({ token: "qmt_test", fetch })
+    const platform = new PlatformClient({ token: "qm_tok_test", fetch })
     try {
       await platform.api(DevicesApi).getDevice({ teamId, deviceId: device.id })
     } catch (error) {
@@ -145,7 +145,7 @@ describe("PlatformError", () => {
     const offline = (async () => {
       await Promise.reject(new TypeError("Network Down"))
     }) as unknown as typeof fetch
-    const platform = new PlatformClient({ token: "qmt_test", fetch: offline })
+    const platform = new PlatformClient({ token: "qm_tok_test", fetch: offline })
 
     const error: unknown = await platform
       .api(HealthApi)
