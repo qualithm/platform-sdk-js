@@ -20,7 +20,7 @@ import { mapValues } from '../runtime.js';
  */
 export interface UpdateDeviceRequest {
     /**
-     * 
+     * Unique among the live devices of the scope it ends up in; an empty name is refused
      */
     name?: string;
     /**

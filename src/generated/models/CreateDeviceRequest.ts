@@ -22,13 +22,14 @@ export interface CreateDeviceRequest {
     /**
      * A scope ID: `scp_<zone>_…`; also accepts the legacy `spc_…`
      */
-    scopeId?: string;
+    scopeId: string;
 }
 
 /**
  * Check if a given object implements the CreateDeviceRequest interface.
  */
 export function instanceOfCreateDeviceRequest(value: object): value is CreateDeviceRequest {
+    if (!('scopeId' in value) || value['scopeId'] === undefined) return false;
     return true;
 }
 
@@ -42,7 +43,7 @@ export function CreateDeviceRequestFromJSONTyped(json: any, ignoreDiscriminator:
     }
     return {
         
-        'scopeId': json['scopeId'] == null ? undefined : json['scopeId'],
+        'scopeId': json['scopeId'],
     };
 }
 

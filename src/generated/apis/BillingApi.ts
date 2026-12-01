@@ -72,7 +72,7 @@ export interface ListInvoicesRequest {
      */
     teamId: string;
     /**
-     * Items per page, 1 to 100. Default 20 on the first page and 50 after it.
+     * Items per page, 1 to 100. Default 50.
      */
     limit?: number;
     /**
@@ -90,10 +90,6 @@ export interface PreviewTierChangeOperationRequest {
      * 
      */
     previewTierChangeRequest: PreviewTierChangeRequest;
-    /**
-     * A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.
-     */
-    idempotencyKey?: string;
 }
 
 /**
@@ -305,10 +301,6 @@ export class BillingApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
-
-        if (requestParameters['idempotencyKey'] != null) {
-            headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
-        }
 
         if (this.configuration && this.configuration.accessToken) {
             const token = this.configuration.accessToken;

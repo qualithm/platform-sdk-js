@@ -34,19 +34,19 @@ export interface ListTelemetryRequest {
      */
     deviceId: string;
     /**
-     * The metric to read
+     * The metric to read: 1 to 64 ASCII letters, digits, `_`, `.` or `-`
      */
     metric: string;
     /**
-     * Range start, RFC 3339, inclusive
+     * Range start, RFC 3339, inclusive. Any time from 1970-01-01T00:00:00Z to 2200-01-01T00:00:00Z, both included.
      */
     from: Date;
     /**
-     * Range end, RFC 3339, exclusive
+     * Range end, RFC 3339, exclusive. Any time from 1970-01-01T00:00:00Z to 2200-01-01T00:00:00Z, both included.
      */
     to: Date;
     /**
-     * Bucket width in seconds. Default 60.
+     * Bucket width in whole seconds, from 1 to 31536000 (one year). Default 60.
      */
     bucket?: string;
     /**
@@ -58,7 +58,7 @@ export interface ListTelemetryRequest {
      */
     fill?: string;
     /**
-     * Items per page, 1 to 100. Default 20 on the first page and 50 after it.
+     * Items per page, 1 to 100. Default 50.
      */
     limit?: number;
     /**
