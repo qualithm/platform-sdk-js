@@ -244,7 +244,7 @@ export class InvitesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Each address gets an invite whose link expires after 7 days; only the account with that email can accept it. The team may send a limited number of invite emails per hour.
+     * Each address gets an invite whose link expires after 7 days; only the account with that email can accept it. The team, and the inviting account across all its teams, may each send a limited number of invite emails per hour.
      * Invite email addresses to the team
      */
     async createTeamInviteRaw(requestParameters: CreateTeamInviteOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateTeamInviteResponse>> {
@@ -255,7 +255,7 @@ export class InvitesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Each address gets an invite whose link expires after 7 days; only the account with that email can accept it. The team may send a limited number of invite emails per hour.
+     * Each address gets an invite whose link expires after 7 days; only the account with that email can accept it. The team, and the inviting account across all its teams, may each send a limited number of invite emails per hour.
      * Invite email addresses to the team
      */
     async createTeamInvite(requestParameters: CreateTeamInviteOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateTeamInviteResponse> {

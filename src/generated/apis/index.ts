@@ -19,7 +19,6 @@ export * from './MembersApi.js';
 export * from './MetaApi.js';
 export * from './RolesApi.js';
 export * from './ScopesApi.js';
-export * from './SessionsApi.js';
 export * from './TeamsApi.js';
 export * from './TelemetryApi.js';
 export * from './UsageApi.js';
