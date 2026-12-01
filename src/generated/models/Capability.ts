@@ -36,7 +36,7 @@ export interface Capability {
      */
     type: CapabilityTypeEnum;
     /**
-     * 
+     * The device's settings for the capability. A sensor's `metric` is 1 to 64 ASCII letters, digits, `_`, `.` or `-`.
      */
     config: { [key: string]: any | null; };
     /**

@@ -87,7 +87,7 @@ export interface ListTeamMembersRequest {
      */
     teamId: string;
     /**
-     * Items per page, 1 to 100. Default 20 on the first page and 50 after it.
+     * Items per page, 1 to 100. Default 50.
      */
     limit?: number;
     /**
