@@ -8367,7 +8367,9 @@
           "invoice_billing_details_missing",
           "invoice_unpaid",
           "method_not_allowed",
-          "not_acceptable"
+          "not_acceptable",
+          "automation_limit",
+          "dashboard_limit"
         ],
         "description": "A stable machine code. Branch on it, never on `message`; decode an unknown value to a fallback."
       },
@@ -10539,6 +10541,7 @@
         "properties": {
           "id": {
             "type": "string",
+            "maxLength": 128,
             "description": "Unique within the dashboard"
           },
           "type": {
@@ -10552,7 +10555,8 @@
             ]
           },
           "title": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 128
           },
           "layout": {
             "type": "object",
@@ -12944,9 +12948,10 @@
             ]
           },
           "payload": {
-            "description": "Replaces every widget; null for none",
+            "description": "Replaces every widget; null for none. At most 64 KiB once serialised",
             "anyOf": [
               {
+                "maxItems": 100,
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/DashboardWidget"
@@ -13435,9 +13440,10 @@
             ]
           },
           "payload": {
-            "description": "The widgets; null or absent for none",
+            "description": "The widgets; null or absent for none. At most 64 KiB once serialised",
             "anyOf": [
               {
+                "maxItems": 100,
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/DashboardWidget"
