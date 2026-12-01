@@ -36,7 +36,7 @@ export interface UpdateDashboardRequest {
      */
     scopeId?: string | null;
     /**
-     * Replaces every widget; null for none
+     * Replaces every widget; null for none. At most 64 KiB once serialised
      */
     payload?: Array<DashboardWidget> | null;
 }
