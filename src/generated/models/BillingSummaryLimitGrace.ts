@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { mapValues } from '../runtime.js';
+import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime.js';
 /**
  * Set while a downgrade's grace period keeps more history than the current plan does. After `endsAt`, history the current plan doesn't keep is deleted
  * @export
@@ -20,9 +20,9 @@ import { mapValues } from '../runtime.js';
  */
 export interface BillingSummaryLimitGrace {
     /**
-     * ISO 8601 time
+     * When the grace period ends
      */
-    endsAt: string;
+    endsAt: Date;
     /**
      * The days of history the grace keeps until `endsAt`
      */
@@ -48,7 +48,7 @@ export function BillingSummaryLimitGraceFromJSONTyped(json: any, ignoreDiscrimin
     }
     return {
         
-        'endsAt': json['endsAt'],
+        'endsAt': (json['endsAt'] == null ? json['endsAt'] : parseDateTime(json['endsAt'])),
         'retentionDays': json['retentionDays'],
     };
 }
@@ -64,7 +64,7 @@ export function BillingSummaryLimitGraceToJSONTyped(value?: BillingSummaryLimitG
 
     return {
         
-        'endsAt': value['endsAt'],
+        'endsAt': value['endsAt'] == null ? value['endsAt'] : serializeDateTime(value['endsAt']),
         'retentionDays': value['retentionDays'],
     };
 }

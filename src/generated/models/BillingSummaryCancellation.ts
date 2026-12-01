@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { mapValues } from '../runtime.js';
+import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime.js';
 /**
  * Set when the paid plan is cancelled at the end of its period
  * @export
@@ -20,9 +20,9 @@ import { mapValues } from '../runtime.js';
  */
 export interface BillingSummaryCancellation {
     /**
-     * ISO 8601 time the plan ends and the team moves to free
+     * UTC time, RFC 3339
      */
-    endsAt: string | null;
+    endsAt: Date | null;
 }
 
 /**
@@ -43,7 +43,7 @@ export function BillingSummaryCancellationFromJSONTyped(json: any, ignoreDiscrim
     }
     return {
         
-        'endsAt': json['endsAt'],
+        'endsAt': (json['endsAt'] == null ? null : parseDateTime(json['endsAt'])),
     };
 }
 
@@ -58,7 +58,7 @@ export function BillingSummaryCancellationToJSONTyped(value?: BillingSummaryCanc
 
     return {
         
-        'endsAt': value['endsAt'],
+        'endsAt': value['endsAt'] == null ? value['endsAt'] : serializeDateTime(value['endsAt']),
     };
 }
 
