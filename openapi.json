@@ -5502,7 +5502,7 @@
       "get": {
         "operationId": "listRoles",
         "x-qualithm-audience": "management",
-        "summary": "List the teams the caller belongs to and their role in each",
+        "summary": "List the teams the caller belongs to and their role in each; a token sees only its own",
         "description": "Newest team first, by the team's `createdAt` then the membership `id`.",
         "tags": [
           "Roles"
@@ -5536,7 +5536,7 @@
         ],
         "responses": {
           "200": {
-            "description": "List the teams the caller belongs to and their role in each",
+            "description": "List the teams the caller belongs to and their role in each; a token sees only its own",
             "content": {
               "application/json": {
                 "schema": {
@@ -5955,178 +5955,6 @@
         }
       }
     },
-    "/v1/account/sessions/{sessionId}": {
-      "get": {
-        "operationId": "getSession",
-        "x-qualithm-audience": "management",
-        "summary": "Get one of the caller's live sessions",
-        "tags": [
-          "Sessions"
-        ],
-        "security": [
-          {
-            "apiToken": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "sessionId",
-            "in": "path",
-            "required": true,
-            "description": "A session ID: `ses_…`",
-            "schema": {
-              "type": "string",
-              "pattern": "^(?:ses_)[0-9A-HJKMNP-TV-Z]{26}$",
-              "example": "ses_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Get one of the caller's live sessions",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetSessionResponse"
-                }
-              }
-            },
-            "headers": {
-              "Request-Id": {
-                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit": {
-                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          },
-          "500": {
-            "$ref": "#/components/responses/InternalError"
-          },
-          "503": {
-            "$ref": "#/components/responses/BackendUnavailable"
-          }
-        }
-      }
-    },
-    "/v1/account/sessions": {
-      "get": {
-        "operationId": "listSessions",
-        "x-qualithm-audience": "management",
-        "summary": "List the caller's live sessions",
-        "description": "Newest first, by `createdAt` then `id`.",
-        "tags": [
-          "Sessions"
-        ],
-        "security": [
-          {
-            "apiToken": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "this_device",
-            "in": "query",
-            "required": false,
-            "description": "`true` to list only the session making the request",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Items per page, 1 to 100. Default 50.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "description": "A previous page's `nextCursor`, to read the page after it",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "List the caller's live sessions",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ListSessionsResponse"
-                }
-              }
-            },
-            "headers": {
-              "Request-Id": {
-                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit": {
-                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          },
-          "500": {
-            "$ref": "#/components/responses/InternalError"
-          },
-          "503": {
-            "$ref": "#/components/responses/BackendUnavailable"
-          }
-        }
-      }
-    },
     "/v1/teams/{teamId}/automation-templates": {
       "get": {
         "operationId": "listAutomationTemplates",
@@ -6321,7 +6149,7 @@
         "operationId": "createTeamInvite",
         "x-qualithm-audience": "management",
         "summary": "Invite email addresses to the team",
-        "description": "Each address gets an invite whose link expires after 7 days; only the account with that email can accept it. The team may send a limited number of invite emails per hour.",
+        "description": "Each address gets an invite whose link expires after 7 days; only the account with that email can accept it. The team, and the inviting account across all its teams, may each send a limited number of invite emails per hour.",
         "tags": [
           "Invites"
         ],
@@ -6717,80 +6545,6 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          },
-          "500": {
-            "$ref": "#/components/responses/InternalError"
-          },
-          "503": {
-            "$ref": "#/components/responses/BackendUnavailable"
-          }
-        }
-      },
-      "post": {
-        "operationId": "createTeam",
-        "x-qualithm-audience": "management",
-        "summary": "Create a team with the caller as owner",
-        "description": "The platform names the team; rename it with `updateTeam`. The caller switches to the new team.",
-        "tags": [
-          "Teams"
-        ],
-        "security": [
-          {
-            "apiToken": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "description": "A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 255
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Create a team with the caller as owner",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreateTeamResponse"
-                }
-              }
-            },
-            "headers": {
-              "Request-Id": {
-                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit": {
-                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
@@ -11417,106 +11171,6 @@
         ],
         "description": "Which marketing emails the account receives. A preference never set reads as `true`."
       },
-      "Session": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^(?:ses_)[0-9A-HJKMNP-TV-Z]{26}$",
-            "description": "A session ID: `ses_…`",
-            "example": "ses_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
-          },
-          "accountId": {
-            "type": "string",
-            "pattern": "^(?:acc_)[0-9A-HJKMNP-TV-Z]{26}$",
-            "description": "An account ID: `acc_…`",
-            "example": "acc_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
-          },
-          "userAgent": {
-            "type": "string"
-          },
-          "ipAddress": {
-            "type": "string"
-          },
-          "mfaVerified": {
-            "type": "boolean",
-            "description": "Whether the session passed MFA"
-          },
-          "thisDevice": {
-            "type": "boolean",
-            "description": "Whether this is the session making the request"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "UTC time, RFC 3339",
-            "example": "2026-10-26T09:30:00.000Z"
-          },
-          "lastUsedAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "UTC time, RFC 3339",
-            "example": "2026-10-26T09:30:00.000Z"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "UTC time, RFC 3339",
-            "example": "2026-10-26T09:30:00.000Z"
-          },
-          "revokedAt": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time",
-                "description": "UTC time, RFC 3339",
-                "example": "2026-10-26T09:30:00.000Z"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "accountId",
-          "userAgent",
-          "ipAddress",
-          "mfaVerified",
-          "thisDevice",
-          "createdAt",
-          "lastUsedAt",
-          "expiresAt",
-          "revokedAt"
-        ]
-      },
-      "SessionPage": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Session"
-            }
-          },
-          "nextCursor": {
-            "description": "Pass as `cursor` to read the next page; `null` on the last page",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "items",
-          "nextCursor"
-        ]
-      },
       "RoleAssignment": {
         "type": "object",
         "properties": {
@@ -12672,28 +12326,6 @@
           "data"
         ]
       },
-      "GetSessionResponse": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/Session"
-          }
-        },
-        "required": [
-          "data"
-        ]
-      },
-      "ListSessionsResponse": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/SessionPage"
-          }
-        },
-        "required": [
-          "data"
-        ]
-      },
       "ListAutomationTemplatesResponse": {
         "type": "object",
         "properties": {
@@ -13685,17 +13317,6 @@
         },
         "required": [
           "inviteId"
-        ]
-      },
-      "CreateTeamResponse": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/Team"
-          }
-        },
-        "required": [
-          "data"
         ]
       }
     },

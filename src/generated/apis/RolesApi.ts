@@ -77,7 +77,7 @@ export class RolesApi extends runtime.BaseAPI {
 
     /**
      * Newest team first, by the team\'s `createdAt` then the membership `id`.
-     * List the teams the caller belongs to and their role in each
+     * List the teams the caller belongs to and their role in each; a token sees only its own
      */
     async listRolesRaw(requestParameters: ListRolesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ListRolesResponse>> {
         const requestOptions = await this.listRolesRequestOpts(requestParameters);
@@ -88,7 +88,7 @@ export class RolesApi extends runtime.BaseAPI {
 
     /**
      * Newest team first, by the team\'s `createdAt` then the membership `id`.
-     * List the teams the caller belongs to and their role in each
+     * List the teams the caller belongs to and their role in each; a token sees only its own
      */
     async listRoles(requestParameters: ListRolesRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ListRolesResponse> {
         const response = await this.listRolesRaw(requestParameters, initOverrides);
