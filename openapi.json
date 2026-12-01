@@ -11783,7 +11783,9 @@
                 "properties": {
                   "endsAt": {
                     "type": "string",
-                    "description": "ISO 8601 time"
+                    "format": "date-time",
+                    "description": "When the grace period ends",
+                    "example": "2026-10-26T09:30:00.000Z"
                   },
                   "retentionDays": {
                     "type": "integer",
@@ -11911,15 +11913,18 @@
                 "type": "object",
                 "properties": {
                   "endsAt": {
-                    "description": "ISO 8601 time the plan ends and the team moves to free",
                     "anyOf": [
                       {
-                        "type": "string"
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "UTC time, RFC 3339",
+                        "example": "2026-10-26T09:30:00.000Z"
                       },
                       {
                         "type": "null"
                       }
-                    ]
+                    ],
+                    "description": "When the plan ends and the team moves to free"
                   }
                 },
                 "required": [
@@ -12162,7 +12167,9 @@
                 "properties": {
                   "endsAt": {
                     "type": "string",
-                    "description": "ISO 8601 time"
+                    "format": "date-time",
+                    "description": "When the grace period ends",
+                    "example": "2026-10-26T09:30:00.000Z"
                   },
                   "retentionDays": {
                     "type": "integer",
