@@ -19,11 +19,6 @@ import {
     ApiErrorToJSON,
 } from '../models/ApiError.js';
 import {
-    type CreateTeamResponse,
-    CreateTeamResponseFromJSON,
-    CreateTeamResponseToJSON,
-} from '../models/CreateTeamResponse.js';
-import {
     type GetTeamResponse,
     GetTeamResponseFromJSON,
     GetTeamResponseToJSON,
@@ -38,13 +33,6 @@ import {
     UpdateTeamRequestFromJSON,
     UpdateTeamRequestToJSON,
 } from '../models/UpdateTeamRequest.js';
-
-export interface CreateTeamRequest {
-    /**
-     * A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.
-     */
-    idempotencyKey?: string;
-}
 
 export interface DeleteTeamRequest {
     /**
@@ -94,57 +82,6 @@ export interface UpdateTeamOperationRequest {
  * 
  */
 export class TeamsApi extends runtime.BaseAPI {
-
-    /**
-     * Creates request options for createTeam without sending the request
-     */
-    async createTeamRequestOpts(requestParameters: CreateTeamRequest): Promise<runtime.RequestOpts> {
-        const queryParameters: any = {};
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-        if (requestParameters['idempotencyKey'] != null) {
-            headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
-        }
-
-        if (this.configuration && this.configuration.accessToken) {
-            const token = this.configuration.accessToken;
-            const tokenString = await token("apiToken", []);
-
-            if (tokenString) {
-                headerParameters["Authorization"] = `Bearer ${tokenString}`;
-            }
-        }
-
-        let urlPath = `/v1/teams`;
-
-        return {
-            path: urlPath,
-            method: 'POST',
-            headers: headerParameters,
-            query: queryParameters,
-        };
-    }
-
-    /**
-     * The platform names the team; rename it with `updateTeam`. The caller switches to the new team.
-     * Create a team with the caller as owner
-     */
-    async createTeamRaw(requestParameters: CreateTeamRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateTeamResponse>> {
-        const requestOptions = await this.createTeamRequestOpts(requestParameters);
-        const response = await this.request(requestOptions, initOverrides);
-
-        return new runtime.JSONApiResponse(response, (jsonValue) => CreateTeamResponseFromJSON(jsonValue));
-    }
-
-    /**
-     * The platform names the team; rename it with `updateTeam`. The caller switches to the new team.
-     * Create a team with the caller as owner
-     */
-    async createTeam(requestParameters: CreateTeamRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateTeamResponse> {
-        const response = await this.createTeamRaw(requestParameters, initOverrides);
-        return await response.value();
-    }
 
     /**
      * Creates request options for deleteTeam without sending the request
