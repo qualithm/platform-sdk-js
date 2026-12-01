@@ -180,7 +180,7 @@ export interface ListAutomationRunsRequest {
      */
     automationId: string;
     /**
-     * Items per page, 1 to 100. Default 20 on the first page and 50 after it.
+     * Items per page, 1 to 100. Default 50.
      */
     limit?: number;
     /**
@@ -202,7 +202,7 @@ export interface ListAutomationsRequest {
      */
     teamId: string;
     /**
-     * Items per page, 1 to 100. Default 20 on the first page and 50 after it.
+     * Items per page, 1 to 100. Default 50.
      */
     limit?: number;
     /**
@@ -1005,6 +1005,14 @@ export class AutomationsApi extends runtime.BaseAPI {
             headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
         }
 
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("triggerSecret", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
 
         let urlPath = `/v1/automations/trigger`;
 

@@ -22,7 +22,7 @@ export interface CreateEnrollmentRequest {
     /**
      * The scope the device joins
      */
-    scopeId?: string;
+    scopeId: string;
     /**
      * Up to 64 characters
      */
@@ -37,6 +37,7 @@ export interface CreateEnrollmentRequest {
  * Check if a given object implements the CreateEnrollmentRequest interface.
  */
 export function instanceOfCreateEnrollmentRequest(value: object): value is CreateEnrollmentRequest {
+    if (!('scopeId' in value) || value['scopeId'] === undefined) return false;
     return true;
 }
 
@@ -50,7 +51,7 @@ export function CreateEnrollmentRequestFromJSONTyped(json: any, ignoreDiscrimina
     }
     return {
         
-        'scopeId': json['scopeId'] == null ? undefined : json['scopeId'],
+        'scopeId': json['scopeId'],
         'label': json['label'] == null ? undefined : json['label'],
         'expiresInMinutes': json['expiresInMinutes'] == null ? undefined : json['expiresInMinutes'],
     };
