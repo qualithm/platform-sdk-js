@@ -20,11 +20,11 @@ import { mapValues } from '../runtime.js';
  */
 export interface UpdateCapabilityRequest {
     /**
-     * Display name; `null` clears it
+     * Display name of 1 to 64 characters; `null` clears it
      */
     name?: string | null;
     /**
-     * Replaces the capability's tags
+     * Replaces the capability's tags: at most 32, each 1 to 64 characters after trimming
      */
     tags?: Array<string>;
 }
