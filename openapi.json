@@ -3,7 +3,7 @@
   "info": {
     "title": "Qualithm Platform API",
     "version": "1",
-    "description": "Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page.\n\nA request body with a field the endpoint doesn't define is refused with 400 `bad_request`, naming the field.\n\n## IDs\n\nEvery ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone's name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.\n\n| Kind | Code | Zoned | Old prefix |\n| ---- | ---- | ----- | ---------- |\n| account | `acc` | No |  |\n| API token | `tok` | No |  |\n| audit event | `aud` | No | `evt_` |\n| billing adjustment | `adj` | No |  |\n| data-access grant | `dag` | No |  |\n| device authority | `dca` | No | `auth_` |\n| automation | `aut` | Yes |  |\n| campaign | `cmp` | No | `cmpn_` |\n| capability | `cap` | Yes |  |\n| command | `cmd` | Yes |  |\n| credential | `crd` | Yes | `cred_` |\n| dashboard | `dsh` | Yes | `dash_` |\n| device | `dvc` | Yes | `dev_` |\n| email dispatch | `eml` | No |  |\n| claim code | `enr` | Yes |  |\n| invite | `ivt` | No |  |\n| invoice | `inv` | No |  |\n| legal document | `lgl` | No | `doc_` |\n| member | `mbr` | No | `mem_` |\n| OAuth authorization code | `oac` | No |  |\n| OAuth grant | `ogr` | No |  |\n| OAuth token | `oat` | No | `otk_` |\n| one-time code | `otc` | No | `otp_` |\n| team plan | `pln` | No | `plan_` |\n| push dispatch | `psh` | No |  |\n| push subscription | `psb` | No | `sub_` |\n| automation run | `run` | Yes |  |\n| scope | `scp` | Yes | `spc_` |\n| session | `ses` | No |  |\n| SLA credit | `slc` | No |  |\n| stats digest | `dig` | No | `dgst_` |\n| Polar event | `pev` | No |  |\n| team | `tem` | No | `tm_` |\n| team event | `tev` | No |  |\n| uptime record | `upt` | No |  |\n| usage rollup | `usg` | No | `use_` |\n| team preference | `wks` | No |  |"
+    "description": "Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page.\n\nA request body with a field the endpoint doesn't define is refused with 400 `bad_request`, naming the field.\n\n## IDs\n\nEvery ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone's name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.\n\n| Kind | Code | Zoned | Old prefix |\n| ---- | ---- | ----- | ---------- |\n| account | `acc` | No |  |\n| API token | `tok` | No |  |\n| audit event | `aud` | No | `evt_` |\n| billing adjustment | `adj` | No |  |\n| data-access grant | `dag` | No |  |\n| device authority | `dca` | No | `auth_` |\n| automation | `aut` | Yes |  |\n| campaign | `cmp` | No | `cmpn_` |\n| capability | `cap` | Yes |  |\n| command | `cmd` | Yes |  |\n| credential | `crd` | Yes | `cred_` |\n| dashboard | `dsh` | Yes | `dash_` |\n| device | `dvc` | Yes | `dev_` |\n| email dispatch | `eml` | No |  |\n| claim code | `enr` | Yes |  |\n| invite | `ivt` | No |  |\n| invoice | `inv` | No |  |\n| legal document | `lgl` | No | `doc_` |\n| member | `mbr` | No | `mem_` |\n| OAuth authorization code | `oac` | No |  |\n| OAuth grant | `ogr` | No |  |\n| OAuth token | `oat` | No | `otk_` |\n| one-time code | `otc` | No | `otp_` |\n| team plan | `pln` | No | `plan_` |\n| push dispatch | `psh` | No |  |\n| push subscription | `psb` | No | `sub_` |\n| automation run | `run` | Yes |  |\n| scope | `scp` | Yes | `spc_` |\n| session | `ses` | No |  |\n| SLA credit | `slc` | No |  |\n| support ticket message | `tkm` | No |  |\n| support ticket | `tkt` | No |  |\n| stats digest | `dig` | No | `dgst_` |\n| Polar event | `pev` | No |  |\n| team | `tem` | No | `tm_` |\n| team event | `tev` | No |  |\n| uptime record | `upt` | No |  |\n| usage rollup | `usg` | No | `use_` |\n| team preference | `wks` | No |  |"
   },
   "paths": {
     "/v1/teams/{teamId}/api-tokens/{tokenId}": {
@@ -5998,6 +5998,341 @@
         }
       }
     },
+    "/v1/teams/{teamId}/support/tickets/{ticketId}": {
+      "get": {
+        "operationId": "getSupportTicket",
+        "x-qualithm-audience": "management",
+        "summary": "Read a support ticket and its messages",
+        "tags": [
+          "Support"
+        ],
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "x-qualithm-permission": "support.read",
+        "x-qualithm-roles": [
+          "owner",
+          "manager",
+          "viewer"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "description": "A team ID: `tem_…`; also accepts the legacy `tm_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:tem_|tm_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "tem_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "description": "A support ticket ID: `tkt_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:tkt_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "tkt_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read a support ticket and its messages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSupportTicketResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/teams/{teamId}/support/tickets": {
+      "get": {
+        "operationId": "listSupportTickets",
+        "x-qualithm-audience": "management",
+        "summary": "List the team's support tickets",
+        "description": "Newest first, by `createdAt` then `id`.",
+        "tags": [
+          "Support"
+        ],
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "x-qualithm-permission": "support.read",
+        "x-qualithm-roles": [
+          "owner",
+          "manager",
+          "viewer"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "description": "A team ID: `tem_…`; also accepts the legacy `tm_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:tem_|tm_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "tem_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "pending",
+                "closed"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Items per page, 1 to 100. Default 50.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "A previous page's `nextCursor`, to read the page after it",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List the team's support tickets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListSupportTicketsResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "openSupportTicket",
+        "x-qualithm-audience": "management",
+        "summary": "Open a support ticket",
+        "description": "Attach the error codes and request IDs you hit: known error codes set the severity, and a ticket whose error codes match one of the team's open tickets joins it as a +1 instead of opening another.",
+        "tags": [
+          "Support"
+        ],
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "x-qualithm-permission": "support.write",
+        "x-qualithm-roles": [
+          "owner",
+          "manager",
+          "viewer"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "description": "A team ID: `tem_…`; also accepts the legacy `tm_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:tem_|tm_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "tem_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenSupportTicketRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Open a support ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenSupportTicketResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      }
+    },
     "/v1/teams/{teamId}/automation-templates": {
       "get": {
         "operationId": "listAutomationTemplates",
@@ -8044,6 +8379,248 @@
         }
       }
     },
+    "/v1/teams/{teamId}/support/tickets/{ticketId}/close": {
+      "post": {
+        "operationId": "closeSupportTicket",
+        "x-qualithm-audience": "management",
+        "summary": "Close a support ticket",
+        "description": "Closing a closed ticket changes nothing. A new message reopens it.",
+        "tags": [
+          "Support"
+        ],
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "x-qualithm-permission": "support.write",
+        "x-qualithm-roles": [
+          "owner",
+          "manager",
+          "viewer"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "description": "A team ID: `tem_…`; also accepts the legacy `tm_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:tem_|tm_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "tem_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "description": "A support ticket ID: `tkt_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:tkt_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "tkt_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Close a support ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloseSupportTicketResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/teams/{teamId}/support/tickets/{ticketId}/messages": {
+      "post": {
+        "operationId": "addSupportTicketMessage",
+        "x-qualithm-audience": "management",
+        "summary": "Add a message to a support ticket",
+        "description": "A message on a pending or closed ticket reopens it.",
+        "tags": [
+          "Support"
+        ],
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "x-qualithm-permission": "support.write",
+        "x-qualithm-roles": [
+          "owner",
+          "manager",
+          "viewer"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "description": "A team ID: `tem_…`; also accepts the legacy `tm_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:tem_|tm_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "tem_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "description": "A support ticket ID: `tkt_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:tkt_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "tkt_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddSupportTicketMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Add a message to a support ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddSupportTicketMessageResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      }
+    },
     "/v1/teams/{teamId}/invites/{inviteId}/resend": {
       "post": {
         "operationId": "resendTeamInvite",
@@ -8328,7 +8905,9 @@
                 "dashboard.write",
                 "automation.read",
                 "automation.write",
-                "automation.run"
+                "automation.run",
+                "support.read",
+                "support.write"
               ]
             },
             "description": "What the caller can do in this team: their role, lowered to a token's ceiling"
@@ -8765,7 +9344,9 @@
                 "dashboard.write",
                 "automation.read",
                 "automation.write",
-                "automation.run"
+                "automation.run",
+                "support.read",
+                "support.write"
               ]
             }
           },
@@ -11382,7 +11963,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^(?:acc_|tok_|aud_|evt_|adj_|dag_|dca_|auth_|aut_(?:defraa|sgsina|usnyca)_|aut_|cmp_|cmpn_|cap_(?:defraa|sgsina|usnyca)_|cap_|cmd_(?:defraa|sgsina|usnyca)_|cmd_|crd_(?:defraa|sgsina|usnyca)_|crd_|cred_|dsh_(?:defraa|sgsina|usnyca)_|dsh_|dash_|dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_|eml_|enr_(?:defraa|sgsina|usnyca)_|enr_|ivt_|inv_|lgl_|doc_|mbr_|mem_|oac_|ogr_|oat_|otk_|otc_|otp_|pln_|plan_|psh_|psb_|sub_|run_(?:defraa|sgsina|usnyca)_|run_|scp_(?:defraa|sgsina|usnyca)_|scp_|spc_|ses_|slc_|dig_|dgst_|pev_|tem_|tm_|tev_|upt_|usg_|use_|wks_)[0-9A-HJKMNP-TV-Z]{26}$",
+                "pattern": "^(?:acc_|tok_|aud_|evt_|adj_|dag_|dca_|auth_|aut_(?:defraa|sgsina|usnyca)_|aut_|cmp_|cmpn_|cap_(?:defraa|sgsina|usnyca)_|cap_|cmd_(?:defraa|sgsina|usnyca)_|cmd_|crd_(?:defraa|sgsina|usnyca)_|crd_|cred_|dsh_(?:defraa|sgsina|usnyca)_|dsh_|dash_|dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_|eml_|enr_(?:defraa|sgsina|usnyca)_|enr_|ivt_|inv_|lgl_|doc_|mbr_|mem_|oac_|ogr_|oat_|otk_|otc_|otp_|pln_|plan_|psh_|psb_|sub_|run_(?:defraa|sgsina|usnyca)_|run_|scp_(?:defraa|sgsina|usnyca)_|scp_|spc_|ses_|slc_|tkm_|tkt_|dig_|dgst_|pev_|tem_|tm_|tev_|upt_|usg_|use_|wks_)[0-9A-HJKMNP-TV-Z]{26}$",
                 "description": "An ID of any kind: `<kind>_[<zone>_]<ULID>`",
                 "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
               },
@@ -11402,7 +11983,7 @@
           },
           "targetId": {
             "type": "string",
-            "pattern": "^(?:acc_|tok_|aud_|evt_|adj_|dag_|dca_|auth_|aut_(?:defraa|sgsina|usnyca)_|aut_|cmp_|cmpn_|cap_(?:defraa|sgsina|usnyca)_|cap_|cmd_(?:defraa|sgsina|usnyca)_|cmd_|crd_(?:defraa|sgsina|usnyca)_|crd_|cred_|dsh_(?:defraa|sgsina|usnyca)_|dsh_|dash_|dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_|eml_|enr_(?:defraa|sgsina|usnyca)_|enr_|ivt_|inv_|lgl_|doc_|mbr_|mem_|oac_|ogr_|oat_|otk_|otc_|otp_|pln_|plan_|psh_|psb_|sub_|run_(?:defraa|sgsina|usnyca)_|run_|scp_(?:defraa|sgsina|usnyca)_|scp_|spc_|ses_|slc_|dig_|dgst_|pev_|tem_|tm_|tev_|upt_|usg_|use_|wks_)[0-9A-HJKMNP-TV-Z]{26}$",
+            "pattern": "^(?:acc_|tok_|aud_|evt_|adj_|dag_|dca_|auth_|aut_(?:defraa|sgsina|usnyca)_|aut_|cmp_|cmpn_|cap_(?:defraa|sgsina|usnyca)_|cap_|cmd_(?:defraa|sgsina|usnyca)_|cmd_|crd_(?:defraa|sgsina|usnyca)_|crd_|cred_|dsh_(?:defraa|sgsina|usnyca)_|dsh_|dash_|dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_|eml_|enr_(?:defraa|sgsina|usnyca)_|enr_|ivt_|inv_|lgl_|doc_|mbr_|mem_|oac_|ogr_|oat_|otk_|otc_|otp_|pln_|plan_|psh_|psb_|sub_|run_(?:defraa|sgsina|usnyca)_|run_|scp_(?:defraa|sgsina|usnyca)_|scp_|spc_|ses_|slc_|tkm_|tkt_|dig_|dgst_|pev_|tem_|tm_|tev_|upt_|usg_|use_|wks_)[0-9A-HJKMNP-TV-Z]{26}$",
             "description": "An ID of any kind: `<kind>_[<zone>_]<ULID>`",
             "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
           },
@@ -12060,6 +12641,285 @@
         ],
         "description": "The composite health verdict. Sent with 200 when `ok` and 503 when `down`."
       },
+      "SupportTicketDiagnostics": {
+        "type": "object",
+        "properties": {
+          "errorCodes": {
+            "description": "The API error codes the caller hit, most recent first. They set the severity and find an open ticket to join",
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "requestIds": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "sdkVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "firmwareVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "SupportTicket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?:tkt_)[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "A support ticket ID: `tkt_…`",
+            "example": "tkt_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+          },
+          "teamId": {
+            "type": "string",
+            "pattern": "^(?:tem_|tm_)[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "A team ID: `tem_…`; also accepts the legacy `tm_…`",
+            "example": "tem_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "pending",
+              "closed"
+            ],
+            "description": "`pending` while it waits on the team; a new message from the team reopens it"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "api",
+              "app",
+              "email",
+              "cli",
+              "mcp"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "account_access",
+              "billing",
+              "security",
+              "data_protection",
+              "outage",
+              "technical",
+              "other"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "production_down",
+              "blocked",
+              "degraded",
+              "question"
+            ]
+          },
+          "severityInferred": {
+            "type": "boolean",
+            "description": "True when the attached error codes set the severity"
+          },
+          "planTier": {
+            "type": "string",
+            "enum": [
+              "free",
+              "plus",
+              "pro",
+              "max"
+            ],
+            "description": "The team's plan when the ticket was opened"
+          },
+          "bestEffort": {
+            "type": "boolean",
+            "description": "Opened past the month's ticket allowance, so answered at best effort"
+          },
+          "plusOnes": {
+            "type": "integer",
+            "description": "Repeats of the same failure from the team that joined this ticket",
+            "format": "int64"
+          },
+          "diagnostics": {
+            "$ref": "#/components/schemas/SupportTicketDiagnostics"
+          },
+          "dueAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "description": "UTC time, RFC 3339",
+                "example": "2026-10-26T09:30:00.000Z"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A published deadline the reply must meet"
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "description": "UTC time, RFC 3339",
+                "example": "2026-10-26T09:30:00.000Z"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC time, RFC 3339",
+            "example": "2026-10-26T09:30:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC time, RFC 3339",
+            "example": "2026-10-26T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "teamId",
+          "subject",
+          "status",
+          "channel",
+          "category",
+          "severity",
+          "severityInferred",
+          "planTier",
+          "bestEffort",
+          "plusOnes",
+          "diagnostics",
+          "dueAt",
+          "closedAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "SupportTicketMessage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?:tkm_)[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "A support ticket message ID: `tkm_…`",
+            "example": "tkm_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+          },
+          "ticketId": {
+            "type": "string",
+            "pattern": "^(?:tkt_)[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "A support ticket ID: `tkt_…`",
+            "example": "tkt_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+          },
+          "authorKind": {
+            "type": "string",
+            "enum": [
+              "customer",
+              "staff",
+              "system"
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC time, RFC 3339",
+            "example": "2026-10-26T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "ticketId",
+          "authorKind",
+          "body",
+          "createdAt"
+        ]
+      },
+      "SupportTicketPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportTicket"
+            }
+          },
+          "nextCursor": {
+            "description": "Pass as `cursor` to read the next page; `null` on the last page",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "SupportTicketThread": {
+        "type": "object",
+        "properties": {
+          "ticket": {
+            "$ref": "#/components/schemas/SupportTicket"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportTicketMessage"
+            },
+            "description": "Oldest first"
+          }
+        },
+        "required": [
+          "ticket",
+          "messages"
+        ]
+      },
+      "OpenSupportTicketResult": {
+        "type": "object",
+        "properties": {
+          "ticket": {
+            "$ref": "#/components/schemas/SupportTicket"
+          },
+          "joined": {
+            "type": "boolean",
+            "description": "True when the ticket repeats an open ticket's failure, so the message joined that ticket as a +1"
+          }
+        },
+        "required": [
+          "ticket",
+          "joined"
+        ]
+      },
       "TelemetryPoint": {
         "type": "object",
         "properties": {
@@ -12401,6 +13261,28 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/ScopePage"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetSupportTicketResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SupportTicketThread"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ListSupportTicketsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SupportTicketPage"
           }
         },
         "required": [
@@ -13332,6 +14214,107 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "OpenSupportTicketResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OpenSupportTicketResult"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "OpenSupportTicketRequest": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "category": {
+            "description": "What the ticket is about; `other` when absent",
+            "type": "string",
+            "enum": [
+              "account_access",
+              "billing",
+              "security",
+              "data_protection",
+              "outage",
+              "technical",
+              "other"
+            ]
+          },
+          "severity": {
+            "description": "How bad it is; `question` when absent. Known error codes in `diagnostics` set it instead",
+            "type": "string",
+            "enum": [
+              "production_down",
+              "blocked",
+              "degraded",
+              "question"
+            ]
+          },
+          "channel": {
+            "description": "Where it was filed from; `api` when absent",
+            "type": "string",
+            "enum": [
+              "api",
+              "app",
+              "cli",
+              "mcp"
+            ]
+          },
+          "diagnostics": {
+            "$ref": "#/components/schemas/SupportTicketDiagnostics"
+          }
+        },
+        "required": [
+          "subject",
+          "message"
+        ]
+      },
+      "CloseSupportTicketResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SupportTicketThread"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AddSupportTicketMessageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SupportTicketThread"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AddSupportTicketMessageRequest": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          }
+        },
+        "required": [
+          "message"
         ]
       },
       "CreateTeamInviteResponse": {
