@@ -8123,7 +8123,9 @@
           "method_not_allowed",
           "not_acceptable",
           "automation_limit",
-          "dashboard_limit"
+          "dashboard_limit",
+          "human_required",
+          "token_role_too_low"
         ],
         "description": "A stable machine code. Branch on it, never on `message`; decode an unknown value to a fallback."
       },
