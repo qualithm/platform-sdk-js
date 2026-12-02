@@ -210,6 +210,7 @@ export class ScopesApi extends runtime.BaseAPI {
     }
 
     /**
+     * `409` with `scope_too_deep` when the new scope would sit deeper than 16 levels, or `scope_limit` when the team already holds 1000 live scopes; `zone_mismatch` when `zone` differs from the parent\'s.
      * Create a scope, top-level in a zone or under a parent
      */
     async createScopeRaw(requestParameters: CreateScopeOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateScopeResponse>> {
@@ -220,6 +221,7 @@ export class ScopesApi extends runtime.BaseAPI {
     }
 
     /**
+     * `409` with `scope_too_deep` when the new scope would sit deeper than 16 levels, or `scope_limit` when the team already holds 1000 live scopes; `zone_mismatch` when `zone` differs from the parent\'s.
      * Create a scope, top-level in a zone or under a parent
      */
     async createScope(requestParameters: CreateScopeOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateScopeResponse> {
