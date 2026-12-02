@@ -5847,6 +5847,7 @@
         "operationId": "createScope",
         "x-qualithm-audience": "management",
         "summary": "Create a scope, top-level in a zone or under a parent",
+        "description": "`409` with `scope_too_deep` when the new scope would sit deeper than 16 levels, or `scope_limit` when the team already holds 1000 live scopes; `zone_mismatch` when `zone` differs from the parent's.",
         "tags": [
           "Scopes"
         ],
@@ -8125,7 +8126,9 @@
           "automation_limit",
           "dashboard_limit",
           "human_required",
-          "token_role_too_low"
+          "token_role_too_low",
+          "scope_too_deep",
+          "scope_limit"
         ],
         "description": "A stable machine code. Branch on it, never on `message`; decode an unknown value to a fallback."
       },
