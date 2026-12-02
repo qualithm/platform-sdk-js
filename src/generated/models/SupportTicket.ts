@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * Qualithm Platform API
- * Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page.  A request body with a field the endpoint doesn\'t define is refused with 400 `bad_request`, naming the field.  ## IDs  Every ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone\'s name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.  | Kind | Code | Zoned | Old prefix | | ---- | ---- | ----- | ---------- | | account | `acc` | No |  | | API token | `tok` | No |  | | audit event | `aud` | No | `evt_` | | billing adjustment | `adj` | No |  | | data-access grant | `dag` | No |  | | device authority | `dca` | No | `auth_` | | automation | `aut` | Yes |  | | campaign | `cmp` | No | `cmpn_` | | capability | `cap` | Yes |  | | command | `cmd` | Yes |  | | credential | `crd` | Yes | `cred_` | | dashboard | `dsh` | Yes | `dash_` | | device | `dvc` | Yes | `dev_` | | email dispatch | `eml` | No |  | | claim code | `enr` | Yes |  | | invite | `ivt` | No |  | | invoice | `inv` | No |  | | legal document | `lgl` | No | `doc_` | | member | `mbr` | No | `mem_` | | OAuth authorization code | `oac` | No |  | | OAuth grant | `ogr` | No |  | | OAuth token | `oat` | No | `otk_` | | one-time code | `otc` | No | `otp_` | | team plan | `pln` | No | `plan_` | | push dispatch | `psh` | No |  | | push subscription | `psb` | No | `sub_` | | automation run | `run` | Yes |  | | scope | `scp` | Yes | `spc_` | | session | `ses` | No |  | | SLA credit | `slc` | No |  | | support ticket message | `tkm` | No |  | | support ticket | `tkt` | No |  | | stats digest | `dig` | No | `dgst_` | | Polar event | `pev` | No |  | | team | `tem` | No | `tm_` | | team event | `tev` | No |  | | uptime record | `upt` | No |  | | usage rollup | `usg` | No | `use_` | | team preference | `wks` | No |  |
+ * Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page.  A request body with a field the endpoint doesn\'t define is refused with 400 `bad_request`, naming the field.  ## IDs  Every ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone\'s name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.  | Kind | Code | Zoned | Old prefix | | ---- | ---- | ----- | ---------- | | account | `acc` | No |  | | API token | `tok` | No |  | | audit event | `aud` | No | `evt_` | | billing adjustment | `adj` | No |  | | data-access grant | `dag` | No |  | | device authority | `dca` | No | `auth_` | | automation | `aut` | Yes |  | | campaign | `cmp` | No | `cmpn_` | | capability | `cap` | Yes |  | | command | `cmd` | Yes |  | | credential | `crd` | Yes | `cred_` | | dashboard | `dsh` | Yes | `dash_` | | device | `dvc` | Yes | `dev_` | | email dispatch | `eml` | No |  | | claim code | `enr` | Yes |  | | invite | `ivt` | No |  | | invoice | `inv` | No |  | | known problem | `kpb` | No |  | | known problem subscription | `kps` | No |  | | legal document | `lgl` | No | `doc_` | | member | `mbr` | No | `mem_` | | OAuth authorization code | `oac` | No |  | | OAuth grant | `ogr` | No |  | | OAuth token | `oat` | No | `otk_` | | one-time code | `otc` | No | `otp_` | | team plan | `pln` | No | `plan_` | | push dispatch | `psh` | No |  | | push subscription | `psb` | No | `sub_` | | automation run | `run` | Yes |  | | scope | `scp` | Yes | `spc_` | | session | `ses` | No |  | | SLA credit | `slc` | No |  | | support ticket message | `tkm` | No |  | | support ticket | `tkt` | No |  | | stats digest | `dig` | No | `dgst_` | | Polar event | `pev` | No |  | | team | `tem` | No | `tm_` | | team event | `tev` | No |  | | uptime record | `upt` | No |  | | usage rollup | `usg` | No | `use_` | | team preference | `wks` | No |  |
  *
  * The version of the OpenAPI document: 1
  * 
@@ -71,6 +71,10 @@ export interface SupportTicket {
      * Repeats of the same failure from the team that joined this ticket
      */
     plusOnes: number;
+    /**
+     * A known problem ID: `kpb_…`
+     */
+    knownProblemId: string | null;
     /**
      * 
      */
@@ -168,6 +172,7 @@ export function instanceOfSupportTicket(value: object): value is SupportTicket {
     if (!('planTier' in value) || value['planTier'] === undefined) return false;
     if (!('bestEffort' in value) || value['bestEffort'] === undefined) return false;
     if (!('plusOnes' in value) || value['plusOnes'] === undefined) return false;
+    if (!('knownProblemId' in value) || value['knownProblemId'] === undefined) return false;
     if (!('diagnostics' in value) || value['diagnostics'] === undefined) return false;
     if (!('dueAt' in value) || value['dueAt'] === undefined) return false;
     if (!('closedAt' in value) || value['closedAt'] === undefined) return false;
@@ -197,6 +202,7 @@ export function SupportTicketFromJSONTyped(json: any, ignoreDiscriminator: boole
         'planTier': json['planTier'],
         'bestEffort': json['bestEffort'],
         'plusOnes': json['plusOnes'],
+        'knownProblemId': json['knownProblemId'],
         'diagnostics': SupportTicketDiagnosticsFromJSON(json['diagnostics']),
         'dueAt': (json['dueAt'] == null ? null : parseDateTime(json['dueAt'])),
         'closedAt': (json['closedAt'] == null ? null : parseDateTime(json['closedAt'])),
@@ -227,6 +233,7 @@ export function SupportTicketToJSONTyped(value?: SupportTicket | null, ignoreDis
         'planTier': value['planTier'],
         'bestEffort': value['bestEffort'],
         'plusOnes': value['plusOnes'],
+        'knownProblemId': value['knownProblemId'],
         'diagnostics': SupportTicketDiagnosticsToJSON(value['diagnostics']),
         'dueAt': value['dueAt'] == null ? value['dueAt'] : serializeDateTime(value['dueAt']),
         'closedAt': value['closedAt'] == null ? value['closedAt'] : serializeDateTime(value['closedAt']),
