@@ -32,7 +32,7 @@ export interface UpdateDeviceRequest {
      */
     parked?: boolean;
     /**
-     * Replaces the device's tags; `[]` clears them. Stored lowercased
+     * Replaces the device's tags; `[]` clears them. At most 32, each 1 to 64 characters after trimming. Stored lowercased
      */
     tags?: Array<string>;
 }
