@@ -20,6 +20,13 @@ import {
     SupportTicketToJSON,
     SupportTicketToJSONTyped,
 } from './SupportTicket.js';
+import type { SupportTicketAllowance } from './SupportTicketAllowance.js';
+import {
+    SupportTicketAllowanceFromJSON,
+    SupportTicketAllowanceFromJSONTyped,
+    SupportTicketAllowanceToJSON,
+    SupportTicketAllowanceToJSONTyped,
+} from './SupportTicketAllowance.js';
 
 /**
  * 
@@ -35,6 +42,10 @@ export interface SupportTicketPage {
      * Pass as `cursor` to read the next page; `null` on the last page
      */
     nextCursor: string | null;
+    /**
+     * 
+     */
+    allowance: SupportTicketAllowance;
 }
 
 /**
@@ -43,6 +54,7 @@ export interface SupportTicketPage {
 export function instanceOfSupportTicketPage(value: object): value is SupportTicketPage {
     if (!('items' in value) || value['items'] === undefined) return false;
     if (!('nextCursor' in value) || value['nextCursor'] === undefined) return false;
+    if (!('allowance' in value) || value['allowance'] === undefined) return false;
     return true;
 }
 
@@ -58,6 +70,7 @@ export function SupportTicketPageFromJSONTyped(json: any, ignoreDiscriminator: b
         
         'items': ((json['items'] as Array<any>).map(SupportTicketFromJSON)),
         'nextCursor': json['nextCursor'],
+        'allowance': SupportTicketAllowanceFromJSON(json['allowance']),
     };
 }
 
@@ -74,6 +87,7 @@ export function SupportTicketPageToJSONTyped(value?: SupportTicketPage | null, i
         
         'items': ((value['items'] as Array<any>).map(SupportTicketToJSON)),
         'nextCursor': value['nextCursor'],
+        'allowance': SupportTicketAllowanceToJSON(value['allowance']),
     };
 }
 
