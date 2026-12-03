@@ -6404,7 +6404,7 @@
         "operationId": "listSupportTickets",
         "x-qualithm-audience": "management",
         "summary": "List the team's support tickets",
-        "description": "Newest first, by `createdAt` then `id`.",
+        "description": "Newest first, by `createdAt` then `id`. Every page carries the team's ticket allowance for the month.",
         "tags": [
           "Support"
         ],
@@ -6523,7 +6523,7 @@
         "operationId": "openSupportTicket",
         "x-qualithm-audience": "management",
         "summary": "Open a support ticket",
-        "description": "Attach the error codes and request IDs you hit: known error codes set the severity, and a ticket whose error codes match one of the team's open tickets joins it as a +1 instead of opening another.",
+        "description": "Attach the error codes and request IDs you hit: known error codes set the severity, and a ticket whose error codes match one of the team's open tickets joins it as a +1 instead of opening another. A ticket past the month's allowance is still opened, and answered at best effort; account access, billing, security, data protection and outage tickets never count against it.",
         "tags": [
           "Support"
         ],
@@ -9084,7 +9084,8 @@
           "token_role_too_low",
           "scope_too_deep",
           "scope_limit",
-          "payload_too_large"
+          "payload_too_large",
+          "role_needs_plan"
         ],
         "description": "A stable machine code. Branch on it, never on `message`; decode an unknown value to a fallback."
       },
@@ -12007,6 +12008,52 @@
           "createdAt"
         ]
       },
+      "SupportTicketAllowance": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tickets the plan includes this calendar month, UTC; `null` for fair use"
+          },
+          "used": {
+            "type": "integer",
+            "description": "Tickets opened this month that count: account access, billing, security, data protection and outage tickets don't, nor tickets marked a Qualithm fault",
+            "format": "int64"
+          },
+          "remaining": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tickets left this month; past the allowance a ticket is still opened, and answered at best effort. `null` for fair use"
+          },
+          "resetsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The 1st of next month, UTC",
+            "example": "2026-10-26T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "limit",
+          "used",
+          "remaining",
+          "resetsAt"
+        ]
+      },
       "SupportTicketPage": {
         "type": "object",
         "properties": {
@@ -12026,11 +12073,15 @@
                 "type": "null"
               }
             ]
+          },
+          "allowance": {
+            "$ref": "#/components/schemas/SupportTicketAllowance"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "nextCursor",
+          "allowance"
         ]
       },
       "SupportTicketThread": {
