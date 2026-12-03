@@ -168,6 +168,7 @@ export * from './Scope.js';
 export * from './ScopePage.js';
 export * from './SubscribeKnownProblemResponse.js';
 export * from './SupportTicket.js';
+export * from './SupportTicketAllowance.js';
 export * from './SupportTicketDiagnostics.js';
 export * from './SupportTicketMessage.js';
 export * from './SupportTicketPage.js';

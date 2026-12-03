@@ -501,7 +501,7 @@ export class SupportApi extends runtime.BaseAPI {
     }
 
     /**
-     * Newest first, by `createdAt` then `id`.
+     * Newest first, by `createdAt` then `id`. Every page carries the team\'s ticket allowance for the month.
      * List the team\'s support tickets
      */
     async listSupportTicketsRaw(requestParameters: ListSupportTicketsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ListSupportTicketsResponse>> {
@@ -512,7 +512,7 @@ export class SupportApi extends runtime.BaseAPI {
     }
 
     /**
-     * Newest first, by `createdAt` then `id`.
+     * Newest first, by `createdAt` then `id`. Every page carries the team\'s ticket allowance for the month.
      * List the team\'s support tickets
      */
     async listSupportTickets(requestParameters: ListSupportTicketsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ListSupportTicketsResponse> {
@@ -570,7 +570,7 @@ export class SupportApi extends runtime.BaseAPI {
     }
 
     /**
-     * Attach the error codes and request IDs you hit: known error codes set the severity, and a ticket whose error codes match one of the team\'s open tickets joins it as a +1 instead of opening another.
+     * Attach the error codes and request IDs you hit: known error codes set the severity, and a ticket whose error codes match one of the team\'s open tickets joins it as a +1 instead of opening another. A ticket past the month\'s allowance is still opened, and answered at best effort; account access, billing, security, data protection and outage tickets never count against it.
      * Open a support ticket
      */
     async openSupportTicketRaw(requestParameters: OpenSupportTicketOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<OpenSupportTicketResponse>> {
@@ -581,7 +581,7 @@ export class SupportApi extends runtime.BaseAPI {
     }
 
     /**
-     * Attach the error codes and request IDs you hit: known error codes set the severity, and a ticket whose error codes match one of the team\'s open tickets joins it as a +1 instead of opening another.
+     * Attach the error codes and request IDs you hit: known error codes set the severity, and a ticket whose error codes match one of the team\'s open tickets joins it as a +1 instead of opening another. A ticket past the month\'s allowance is still opened, and answered at best effort; account access, billing, security, data protection and outage tickets never count against it.
      * Open a support ticket
      */
     async openSupportTicket(requestParameters: OpenSupportTicketOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OpenSupportTicketResponse> {
