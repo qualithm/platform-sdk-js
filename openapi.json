@@ -248,7 +248,7 @@
                 }
               },
               "ETag": {
-                "description": "The resource's version; send it back as If-Match to edit only that version",
+                "description": "The resource's version, and on a read a hash of the body; send it back as If-Match to edit only that version",
                 "schema": {
                   "type": "string"
                 }
@@ -368,7 +368,7 @@
                 }
               },
               "ETag": {
-                "description": "The resource's version; send it back as If-Match to edit only that version",
+                "description": "The resource's version, and on a read a hash of the body; send it back as If-Match to edit only that version",
                 "schema": {
                   "type": "string"
                 }
@@ -685,7 +685,7 @@
                 }
               },
               "ETag": {
-                "description": "The resource's version; send it back as If-Match to edit only that version",
+                "description": "The resource's version, and on a read a hash of the body; send it back as If-Match to edit only that version",
                 "schema": {
                   "type": "string"
                 }
@@ -805,7 +805,7 @@
                 }
               },
               "ETag": {
-                "description": "The resource's version; send it back as If-Match to edit only that version",
+                "description": "The resource's version, and on a read a hash of the body; send it back as If-Match to edit only that version",
                 "schema": {
                   "type": "string"
                 }
@@ -1316,7 +1316,7 @@
                 }
               },
               "ETag": {
-                "description": "The resource's version; send it back as If-Match to edit only that version",
+                "description": "The resource's version, and on a read a hash of the body; send it back as If-Match to edit only that version",
                 "schema": {
                   "type": "string"
                 }
@@ -1429,7 +1429,7 @@
                 }
               },
               "ETag": {
-                "description": "The resource's version; send it back as If-Match to edit only that version",
+                "description": "The resource's version, and on a read a hash of the body; send it back as If-Match to edit only that version",
                 "schema": {
                   "type": "string"
                 }
@@ -1938,7 +1938,7 @@
                 }
               },
               "ETag": {
-                "description": "The resource's version; send it back as If-Match to edit only that version",
+                "description": "The resource's version, and on a read a hash of the body; send it back as If-Match to edit only that version",
                 "schema": {
                   "type": "string"
                 }
@@ -2051,7 +2051,7 @@
                 }
               },
               "ETag": {
-                "description": "The resource's version; send it back as If-Match to edit only that version",
+                "description": "The resource's version, and on a read a hash of the body; send it back as If-Match to edit only that version",
                 "schema": {
                   "type": "string"
                 }
@@ -2640,7 +2640,7 @@
                 }
               },
               "ETag": {
-                "description": "The resource's version; send it back as If-Match to edit only that version",
+                "description": "The resource's version, and on a read a hash of the body; send it back as If-Match to edit only that version",
                 "schema": {
                   "type": "string"
                 }
@@ -2741,7 +2741,7 @@
                 }
               },
               "ETag": {
-                "description": "The resource's version; send it back as If-Match to edit only that version",
+                "description": "The resource's version, and on a read a hash of the body; send it back as If-Match to edit only that version",
                 "schema": {
                   "type": "string"
                 }
@@ -5630,6 +5630,7 @@
         "operationId": "streamEvents",
         "x-qualithm-audience": "management",
         "summary": "Stream the team's live events",
+        "description": "Each `device.state` and `automation.run` as it happens, with `sse:*` events that run the stream. The SSE `id:` field numbers one connection's events, restarts at 1 on each connection and carries no replay: a request with `Last-Event-ID` gets `sse:gap` right after `sse:open`, since events may have been missed, so re-read the state you show. Within 2 hours, at a point spread over the last 12 minutes, the stream sends `sse:rotate` and closes 30 seconds later; a revoked credential ends it with `sse:error`. Every stream ends with `sse:close`: reconnect.",
         "tags": [
           "Events"
         ],
@@ -5658,8 +5659,57 @@
           }
         ],
         "responses": {
-          "204": {
+          "200": {
             "description": "Stream the team's live events",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/StreamOpenEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StreamGapEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StreamHeartbeatEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StreamKeepaliveEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StreamRotateEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StreamErrorEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StreamCloseEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DeviceStateChangeEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AutomationRunEvent"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "event",
+                    "mapping": {
+                      "sse:open": "#/components/schemas/StreamOpenEvent",
+                      "sse:gap": "#/components/schemas/StreamGapEvent",
+                      "sse:heartbeat": "#/components/schemas/StreamHeartbeatEvent",
+                      "sse:keepalive": "#/components/schemas/StreamKeepaliveEvent",
+                      "sse:rotate": "#/components/schemas/StreamRotateEvent",
+                      "sse:error": "#/components/schemas/StreamErrorEvent",
+                      "sse:close": "#/components/schemas/StreamCloseEvent",
+                      "device.state": "#/components/schemas/DeviceStateChangeEvent",
+                      "automation.run": "#/components/schemas/AutomationRunEvent"
+                    }
+                  }
+                }
+              }
+            },
             "headers": {
               "Request-Id": {
                 "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
@@ -6797,7 +6847,7 @@
         "operationId": "streamSharedDashboardEvents",
         "x-qualithm-audience": "management",
         "summary": "Stream a shared dashboard's live events",
-        "description": "`device.state` for the dashboard's devices, with only the metrics its widgets read, and `automation.run` for its automations, with only the status and times. A link that stops resolving ends the stream with `sse:error`, and every stream ends within an hour: reconnect on `sse:close`.",
+        "description": "`device.state` for the dashboard's devices, with only the metrics its widgets read, and `automation.run` for its automations, with only the status and times. The SSE `id:` field restarts at 1 on each connection and carries no replay: a request with `Last-Event-ID` gets `sse:gap` right after `sse:open`, so re-read the dashboard. A link that stops resolving ends the stream with `sse:error`, and every stream ends within an hour: reconnect on `sse:close`.",
         "tags": [
           "Dashboards"
         ],
@@ -6808,8 +6858,53 @@
         ],
         "parameters": [],
         "responses": {
-          "204": {
+          "200": {
             "description": "Stream a shared dashboard's live events",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/StreamOpenEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StreamGapEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StreamHeartbeatEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StreamKeepaliveEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StreamErrorEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StreamCloseEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SharedDeviceStateChangeEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SharedAutomationRunChangeEvent"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "event",
+                    "mapping": {
+                      "sse:open": "#/components/schemas/StreamOpenEvent",
+                      "sse:gap": "#/components/schemas/StreamGapEvent",
+                      "sse:heartbeat": "#/components/schemas/StreamHeartbeatEvent",
+                      "sse:keepalive": "#/components/schemas/StreamKeepaliveEvent",
+                      "sse:error": "#/components/schemas/StreamErrorEvent",
+                      "sse:close": "#/components/schemas/StreamCloseEvent",
+                      "device.state": "#/components/schemas/SharedDeviceStateChangeEvent",
+                      "automation.run": "#/components/schemas/SharedAutomationRunChangeEvent"
+                    }
+                  }
+                }
+              }
+            },
             "headers": {
               "Request-Id": {
                 "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
@@ -8291,7 +8386,7 @@
                 }
               },
               "ETag": {
-                "description": "The resource's version; send it back as If-Match to edit only that version",
+                "description": "The resource's version, and on a read a hash of the body; send it back as If-Match to edit only that version",
                 "schema": {
                   "type": "string"
                 }
@@ -8704,7 +8799,7 @@
           }
         },
         "responses": {
-          "200": {
+          "202": {
             "description": "Trigger a webhook automation",
             "content": {
               "application/json": {
@@ -14269,6 +14364,305 @@
         ],
         "description": "The team's device and scope counts, and its plan limits and usage this month."
       },
+      "StreamOpen": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the event was sent",
+            "example": "2026-10-26T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "ok",
+          "sentAt"
+        ],
+        "description": "The stream is open. Always the first event."
+      },
+      "StreamGap": {
+        "type": "object",
+        "properties": {
+          "sentAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the event was sent",
+            "example": "2026-10-26T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "sentAt"
+        ],
+        "description": "The request carried `Last-Event-ID`, so this is a reconnect, and events sent while the client was away are not replayed: re-read the state you show. Sent right after `sse:open`, before any other event."
+      },
+      "StreamHeartbeat": {
+        "type": "object",
+        "properties": {
+          "sentAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the event was sent",
+            "example": "2026-10-26T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "sentAt"
+        ],
+        "description": "Sent periodically to show the stream is alive; ignore it."
+      },
+      "StreamKeepalive": {
+        "type": "object",
+        "properties": {
+          "sentAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the event was sent",
+            "example": "2026-10-26T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "sentAt"
+        ],
+        "description": "Keeps proxies from closing an idle connection; ignore it."
+      },
+      "StreamRotate": {
+        "type": "object",
+        "properties": {
+          "sentAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the event was sent",
+            "example": "2026-10-26T09:30:00.000Z"
+          },
+          "closeInMs": {
+            "type": "integer",
+            "description": "The server closes the stream this many milliseconds from now",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "sentAt",
+          "closeInMs"
+        ],
+        "description": "The stream has reached its lifetime, and the server closes it after `closeInMs`: open a new one."
+      },
+      "StreamError": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "description": "The HTTP status a new request would get for this error",
+            "format": "int64"
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "$ref": "#/components/schemas/ApiErrorCode"
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "code"
+        ],
+        "description": "The stream's credential or access no longer holds, and the stream ends; `sse:close` follows."
+      },
+      "StreamClose": {
+        "type": "object",
+        "properties": {
+          "sentAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the event was sent",
+            "example": "2026-10-26T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "sentAt"
+        ],
+        "description": "The stream is ending. Always the last event; reconnect unless an `sse:error` came first."
+      },
+      "DeviceStateChange": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "deviceId": {
+                "type": "string",
+                "pattern": "^(?:dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_)[0-9A-HJKMNP-TV-Z]{26}$",
+                "description": "A device ID: `dvc_<zone>_…`; also accepts the legacy `dev_…`",
+                "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+              },
+              "scopeId": {
+                "type": "string",
+                "pattern": "^(?:scp_(?:defraa|sgsina|usnyca)_|scp_|spc_)[0-9A-HJKMNP-TV-Z]{26}$",
+                "description": "A scope ID: `scp_<zone>_…`; also accepts the legacy `spc_…`",
+                "example": "scp_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+              },
+              "online": {
+                "type": "boolean",
+                "const": true
+              },
+              "lastSeenAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the device was last seen",
+                "example": "2026-10-26T09:30:00.000Z"
+              },
+              "metrics": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "description": "Newest value per metric"
+              }
+            },
+            "required": [
+              "deviceId",
+              "scopeId",
+              "online",
+              "lastSeenAt",
+              "metrics"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "deviceId": {
+                "type": "string",
+                "pattern": "^(?:dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_)[0-9A-HJKMNP-TV-Z]{26}$",
+                "description": "A device ID: `dvc_<zone>_…`; also accepts the legacy `dev_…`",
+                "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+              },
+              "online": {
+                "type": "boolean",
+                "const": false
+              }
+            },
+            "required": [
+              "deviceId",
+              "online"
+            ]
+          }
+        ],
+        "description": "A device's current state, sent when it reports and when it goes offline."
+      },
+      "SharedDeviceStateChange": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "deviceId": {
+                "type": "string",
+                "pattern": "^(?:dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_)[0-9A-HJKMNP-TV-Z]{26}$",
+                "description": "A device ID: `dvc_<zone>_…`; also accepts the legacy `dev_…`",
+                "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+              },
+              "online": {
+                "type": "boolean",
+                "const": true
+              },
+              "lastSeenAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the device was last seen",
+                "example": "2026-10-26T09:30:00.000Z"
+              },
+              "metrics": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "description": "Newest value of each metric the dashboard's widgets read"
+              }
+            },
+            "required": [
+              "deviceId",
+              "online",
+              "lastSeenAt",
+              "metrics"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "deviceId": {
+                "type": "string",
+                "pattern": "^(?:dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_)[0-9A-HJKMNP-TV-Z]{26}$",
+                "description": "A device ID: `dvc_<zone>_…`; also accepts the legacy `dev_…`",
+                "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+              },
+              "online": {
+                "type": "boolean",
+                "const": false
+              }
+            },
+            "required": [
+              "deviceId",
+              "online"
+            ]
+          }
+        ],
+        "description": "A dashboard device's current state, sent when it reports and when it goes offline."
+      },
+      "SharedAutomationRunChange": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string",
+            "pattern": "^(?:aut_(?:defraa|sgsina|usnyca)_|aut_)[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "An automation ID: `aut_<zone>_…`; also accepts the legacy `aut_…`",
+            "example": "aut_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "succeeded",
+              "failed",
+              "skipped",
+              "limited"
+            ]
+          },
+          "triggeredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC time, RFC 3339",
+            "example": "2026-10-26T09:30:00.000Z"
+          },
+          "executedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "description": "UTC time, RFC 3339",
+                "example": "2026-10-26T09:30:00.000Z"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "automationId",
+          "status",
+          "triggeredAt",
+          "executedAt"
+        ],
+        "description": "A dashboard automation's settled run: its status and times only."
+      },
       "HealthSubsystem": {
         "type": "string",
         "enum": [
@@ -14583,6 +14977,159 @@
           "data"
         ]
       },
+      "StreamOpenEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "sse:open"
+          },
+          "data": {
+            "$ref": "#/components/schemas/StreamOpen"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "description": "The `sse:open` event: `event` is its SSE `event:` field, `data` its `data:` field as JSON."
+      },
+      "StreamGapEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "sse:gap"
+          },
+          "data": {
+            "$ref": "#/components/schemas/StreamGap"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "description": "The `sse:gap` event: `event` is its SSE `event:` field, `data` its `data:` field as JSON."
+      },
+      "StreamHeartbeatEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "sse:heartbeat"
+          },
+          "data": {
+            "$ref": "#/components/schemas/StreamHeartbeat"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "description": "The `sse:heartbeat` event: `event` is its SSE `event:` field, `data` its `data:` field as JSON."
+      },
+      "StreamKeepaliveEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "sse:keepalive"
+          },
+          "data": {
+            "$ref": "#/components/schemas/StreamKeepalive"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "description": "The `sse:keepalive` event: `event` is its SSE `event:` field, `data` its `data:` field as JSON."
+      },
+      "StreamRotateEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "sse:rotate"
+          },
+          "data": {
+            "$ref": "#/components/schemas/StreamRotate"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "description": "The `sse:rotate` event: `event` is its SSE `event:` field, `data` its `data:` field as JSON."
+      },
+      "StreamErrorEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "sse:error"
+          },
+          "data": {
+            "$ref": "#/components/schemas/StreamError"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "description": "The `sse:error` event: `event` is its SSE `event:` field, `data` its `data:` field as JSON."
+      },
+      "StreamCloseEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "sse:close"
+          },
+          "data": {
+            "$ref": "#/components/schemas/StreamClose"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "description": "The `sse:close` event: `event` is its SSE `event:` field, `data` its `data:` field as JSON."
+      },
+      "DeviceStateChangeEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "device.state"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DeviceStateChange"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "description": "The `device.state` event: `event` is its SSE `event:` field, `data` its `data:` field as JSON."
+      },
+      "AutomationRunEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "automation.run"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AutomationRun"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "description": "The `automation.run` event: `event` is its SSE `event:` field, `data` its `data:` field as JSON."
+      },
       "ListInvoicesResponse": {
         "type": "object",
         "properties": {
@@ -14870,6 +15417,40 @@
         "required": [
           "data"
         ]
+      },
+      "SharedDeviceStateChangeEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "device.state"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SharedDeviceStateChange"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "description": "The `device.state` event: `event` is its SSE `event:` field, `data` its `data:` field as JSON."
+      },
+      "SharedAutomationRunChangeEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "automation.run"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SharedAutomationRunChange"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "description": "The `automation.run` event: `event` is its SSE `event:` field, `data` its `data:` field as JSON."
       },
       "ListKnownProblemsResponse": {
         "type": "object",
@@ -15507,7 +16088,7 @@
           "data": {
             "type": "object",
             "properties": {
-              "runId": {
+              "id": {
                 "type": "string",
                 "pattern": "^(?:run_(?:defraa|sgsina|usnyca)_|run_)[0-9A-HJKMNP-TV-Z]{26}$",
                 "description": "The queued run's id",
@@ -15515,7 +16096,7 @@
               }
             },
             "required": [
-              "runId"
+              "id"
             ]
           }
         },

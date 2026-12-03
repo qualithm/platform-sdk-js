@@ -13,13 +13,13 @@
  */
 
 import { mapValues } from '../runtime.js';
-import type { TriggerAutomationResponseData } from './TriggerAutomationResponseData.js';
+import type { CreateAutomationRunResponseData } from './CreateAutomationRunResponseData.js';
 import {
-    TriggerAutomationResponseDataFromJSON,
-    TriggerAutomationResponseDataFromJSONTyped,
-    TriggerAutomationResponseDataToJSON,
-    TriggerAutomationResponseDataToJSONTyped,
-} from './TriggerAutomationResponseData.js';
+    CreateAutomationRunResponseDataFromJSON,
+    CreateAutomationRunResponseDataFromJSONTyped,
+    CreateAutomationRunResponseDataToJSON,
+    CreateAutomationRunResponseDataToJSONTyped,
+} from './CreateAutomationRunResponseData.js';
 
 /**
  * 
@@ -30,7 +30,7 @@ export interface TriggerAutomationResponse {
     /**
      * 
      */
-    data: TriggerAutomationResponseData;
+    data: CreateAutomationRunResponseData;
 }
 
 /**
@@ -51,7 +51,7 @@ export function TriggerAutomationResponseFromJSONTyped(json: any, ignoreDiscrimi
     }
     return {
         
-        'data': TriggerAutomationResponseDataFromJSON(json['data']),
+        'data': CreateAutomationRunResponseDataFromJSON(json['data']),
     };
 }
 
@@ -66,7 +66,7 @@ export function TriggerAutomationResponseToJSONTyped(value?: TriggerAutomationRe
 
     return {
         
-        'data': TriggerAutomationResponseDataToJSON(value['data']),
+        'data': CreateAutomationRunResponseDataToJSON(value['data']),
     };
 }
 

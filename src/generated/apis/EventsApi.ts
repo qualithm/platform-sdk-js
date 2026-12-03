@@ -18,6 +18,11 @@ import {
     ApiErrorFromJSON,
     ApiErrorToJSON,
 } from '../models/ApiError.js';
+import {
+    type StreamEvents200Response,
+    StreamEvents200ResponseFromJSON,
+    StreamEvents200ResponseToJSON,
+} from '../models/StreamEvents200Response.js';
 
 export interface StreamEventsRequest {
     /**
@@ -67,20 +72,23 @@ export class EventsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Each `device.state` and `automation.run` as it happens, with `sse:*` events that run the stream. The SSE `id:` field numbers one connection\'s events, restarts at 1 on each connection and carries no replay: a request with `Last-Event-ID` gets `sse:gap` right after `sse:open`, since events may have been missed, so re-read the state you show. Within 2 hours, at a point spread over the last 12 minutes, the stream sends `sse:rotate` and closes 30 seconds later; a revoked credential ends it with `sse:error`. Every stream ends with `sse:close`: reconnect.
      * Stream the team\'s live events
      */
-    async streamEventsRaw(requestParameters: StreamEventsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+    async streamEventsRaw(requestParameters: StreamEventsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<StreamEvents200Response>> {
         const requestOptions = await this.streamEventsRequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
-        return new runtime.VoidApiResponse(response);
+        return new runtime.JSONApiResponse(response, (jsonValue) => StreamEvents200ResponseFromJSON(jsonValue));
     }
 
     /**
+     * Each `device.state` and `automation.run` as it happens, with `sse:*` events that run the stream. The SSE `id:` field numbers one connection\'s events, restarts at 1 on each connection and carries no replay: a request with `Last-Event-ID` gets `sse:gap` right after `sse:open`, since events may have been missed, so re-read the state you show. Within 2 hours, at a point spread over the last 12 minutes, the stream sends `sse:rotate` and closes 30 seconds later; a revoked credential ends it with `sse:error`. Every stream ends with `sse:close`: reconnect.
      * Stream the team\'s live events
      */
-    async streamEvents(requestParameters: StreamEventsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
-        await this.streamEventsRaw(requestParameters, initOverrides);
+    async streamEvents(requestParameters: StreamEventsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StreamEvents200Response> {
+        const response = await this.streamEventsRaw(requestParameters, initOverrides);
+        return await response.value();
     }
 
 }
