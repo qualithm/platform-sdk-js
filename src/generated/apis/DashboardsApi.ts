@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * Qualithm Platform API
- * Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page.  A request body with a field the endpoint doesn\'t define is refused with 400 `bad_request`, naming the field.  ## IDs  Every ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone\'s name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.  | Kind | Code | Zoned | Old prefix | | ---- | ---- | ----- | ---------- | | account | `acc` | No |  | | API token | `tok` | No |  | | audit event | `aud` | No | `evt_` | | billing adjustment | `adj` | No |  | | data-access grant | `dag` | No |  | | device authority | `dca` | No | `auth_` | | automation | `aut` | Yes |  | | campaign | `cmp` | No | `cmpn_` | | capability | `cap` | Yes |  | | command | `cmd` | Yes |  | | credential | `crd` | Yes | `cred_` | | dashboard | `dsh` | Yes | `dash_` | | device | `dvc` | Yes | `dev_` | | email dispatch | `eml` | No |  | | claim code | `enr` | Yes |  | | invite | `ivt` | No |  | | invoice | `inv` | No |  | | known problem | `kpb` | No |  | | known problem subscription | `kps` | No |  | | legal document | `lgl` | No | `doc_` | | member | `mbr` | No | `mem_` | | OAuth authorization code | `oac` | No |  | | OAuth grant | `ogr` | No |  | | OAuth token | `oat` | No | `otk_` | | one-time code | `otc` | No | `otp_` | | overage report | `ovr` | No |  | | team plan | `pln` | No | `plan_` | | push dispatch | `psh` | No |  | | push subscription | `psb` | No | `sub_` | | automation run | `run` | Yes |  | | scope | `scp` | Yes | `spc_` | | session | `ses` | No |  | | SLA credit | `slc` | No |  | | support ticket message | `tkm` | No |  | | support ticket | `tkt` | No |  | | stats digest | `dig` | No | `dgst_` | | Polar event | `pev` | No |  | | team | `tem` | No | `tm_` | | team event | `tev` | No |  | | uptime record | `upt` | No |  | | usage rollup | `usg` | No | `use_` | | team preference | `wks` | No |  |
+ * Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page.  A request body with a field the endpoint doesn\'t define is refused with 400 `bad_request`, naming the field.  ## IDs  Every ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone\'s name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.  | Kind | Code | Zoned | Old prefix | | ---- | ---- | ----- | ---------- | | account | `acc` | No |  | | API token | `tok` | No |  | | audit event | `aud` | No | `evt_` | | billing adjustment | `adj` | No |  | | data-access grant | `dag` | No |  | | device authority | `dca` | No | `auth_` | | automation | `aut` | Yes |  | | campaign | `cmp` | No | `cmpn_` | | capability | `cap` | Yes |  | | command | `cmd` | Yes |  | | credential | `crd` | Yes | `cred_` | | dashboard | `dsh` | Yes | `dash_` | | dashboard share link | `shr` | Yes |  | | device | `dvc` | Yes | `dev_` | | email dispatch | `eml` | No |  | | claim code | `enr` | Yes |  | | invite | `ivt` | No |  | | invoice | `inv` | No |  | | known problem | `kpb` | No |  | | known problem subscription | `kps` | No |  | | legal document | `lgl` | No | `doc_` | | member | `mbr` | No | `mem_` | | OAuth authorization code | `oac` | No |  | | OAuth grant | `ogr` | No |  | | OAuth token | `oat` | No | `otk_` | | one-time code | `otc` | No | `otp_` | | overage report | `ovr` | No |  | | team plan | `pln` | No | `plan_` | | push dispatch | `psh` | No |  | | push subscription | `psb` | No | `sub_` | | automation run | `run` | Yes |  | | scope | `scp` | Yes | `spc_` | | session | `ses` | No |  | | SLA credit | `slc` | No |  | | support ticket message | `tkm` | No |  | | support ticket | `tkt` | No |  | | stats digest | `dig` | No | `dgst_` | | Polar event | `pev` | No |  | | team | `tem` | No | `tm_` | | team event | `tev` | No |  | | uptime record | `upt` | No |  | | usage rollup | `usg` | No | `use_` | | team preference | `wks` | No |  |
  *
  * The version of the OpenAPI document: 1
  * 
@@ -29,10 +29,40 @@ import {
     CreateDashboardResponseToJSON,
 } from '../models/CreateDashboardResponse.js';
 import {
+    type CreateDashboardShareResponse,
+    CreateDashboardShareResponseFromJSON,
+    CreateDashboardShareResponseToJSON,
+} from '../models/CreateDashboardShareResponse.js';
+import {
     type GetDashboardResponse,
     GetDashboardResponseFromJSON,
     GetDashboardResponseToJSON,
 } from '../models/GetDashboardResponse.js';
+import {
+    type GetDashboardShareResponse,
+    GetDashboardShareResponseFromJSON,
+    GetDashboardShareResponseToJSON,
+} from '../models/GetDashboardShareResponse.js';
+import {
+    type GetSharedDashboardAutomationsResponse,
+    GetSharedDashboardAutomationsResponseFromJSON,
+    GetSharedDashboardAutomationsResponseToJSON,
+} from '../models/GetSharedDashboardAutomationsResponse.js';
+import {
+    type GetSharedDashboardResponse,
+    GetSharedDashboardResponseFromJSON,
+    GetSharedDashboardResponseToJSON,
+} from '../models/GetSharedDashboardResponse.js';
+import {
+    type GetSharedDashboardTelemetryResponse,
+    GetSharedDashboardTelemetryResponseFromJSON,
+    GetSharedDashboardTelemetryResponseToJSON,
+} from '../models/GetSharedDashboardTelemetryResponse.js';
+import {
+    type GetSharedDashboardValuesResponse,
+    GetSharedDashboardValuesResponseFromJSON,
+    GetSharedDashboardValuesResponseToJSON,
+} from '../models/GetSharedDashboardValuesResponse.js';
 import {
     type ListDashboardsResponse,
     ListDashboardsResponseFromJSON,
@@ -64,6 +94,21 @@ export interface CreateDashboardOperationRequest {
     idempotencyKey?: string;
 }
 
+export interface CreateDashboardShareRequest {
+    /**
+     * The team the request acts on
+     */
+    teamId: string;
+    /**
+     * A dashboard ID: `dsh_<zone>_…`; also accepts the legacy `dash_…`
+     */
+    dashboardId: string;
+    /**
+     * A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.
+     */
+    idempotencyKey?: string;
+}
+
 export interface DeleteDashboardRequest {
     /**
      * The team the request acts on
@@ -79,6 +124,17 @@ export interface DeleteDashboardRequest {
     ifMatch?: string;
 }
 
+export interface DeleteDashboardShareRequest {
+    /**
+     * The team the request acts on
+     */
+    teamId: string;
+    /**
+     * A dashboard ID: `dsh_<zone>_…`; also accepts the legacy `dash_…`
+     */
+    dashboardId: string;
+}
+
 export interface GetDashboardRequest {
     /**
      * The team the request acts on
@@ -88,6 +144,32 @@ export interface GetDashboardRequest {
      * A dashboard ID: `dsh_<zone>_…`; also accepts the legacy `dash_…`
      */
     dashboardId: string;
+}
+
+export interface GetDashboardShareRequest {
+    /**
+     * The team the request acts on
+     */
+    teamId: string;
+    /**
+     * A dashboard ID: `dsh_<zone>_…`; also accepts the legacy `dash_…`
+     */
+    dashboardId: string;
+}
+
+export interface GetSharedDashboardTelemetryRequest {
+    /**
+     * A device the dashboard names
+     */
+    deviceId: string;
+    /**
+     * A metric the dashboard reads from that device: 1 to 64 ASCII letters, digits, `_`, `.` or `-`
+     */
+    metric: string;
+    /**
+     * How far back to read; the server picks the bucket
+     */
+    window: GetSharedDashboardTelemetryWindowEnum;
 }
 
 export interface ListDashboardsRequest {
@@ -197,6 +279,71 @@ export class DashboardsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for createDashboardShare without sending the request
+     */
+    async createDashboardShareRequestOpts(requestParameters: CreateDashboardShareRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['teamId'] == null) {
+            throw new runtime.RequiredError(
+                'teamId',
+                'Required parameter "teamId" was null or undefined when calling createDashboardShare().'
+            );
+        }
+
+        if (requestParameters['dashboardId'] == null) {
+            throw new runtime.RequiredError(
+                'dashboardId',
+                'Required parameter "dashboardId" was null or undefined when calling createDashboardShare().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['idempotencyKey'] != null) {
+            headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
+        }
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiToken", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/teams/{teamId}/dashboards/{dashboardId}/share`;
+        urlPath = urlPath.replace('{teamId}', encodeURIComponent(String(requestParameters['teamId'])));
+        urlPath = urlPath.replace('{dashboardId}', encodeURIComponent(String(requestParameters['dashboardId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Create a dashboard\'s share link
+     */
+    async createDashboardShareRaw(requestParameters: CreateDashboardShareRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateDashboardShareResponse>> {
+        const requestOptions = await this.createDashboardShareRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CreateDashboardShareResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Create a dashboard\'s share link
+     */
+    async createDashboardShare(requestParameters: CreateDashboardShareRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateDashboardShareResponse> {
+        const response = await this.createDashboardShareRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for deleteDashboard without sending the request
      */
     async deleteDashboardRequestOpts(requestParameters: DeleteDashboardRequest): Promise<runtime.RequestOpts> {
@@ -261,6 +408,66 @@ export class DashboardsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for deleteDashboardShare without sending the request
+     */
+    async deleteDashboardShareRequestOpts(requestParameters: DeleteDashboardShareRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['teamId'] == null) {
+            throw new runtime.RequiredError(
+                'teamId',
+                'Required parameter "teamId" was null or undefined when calling deleteDashboardShare().'
+            );
+        }
+
+        if (requestParameters['dashboardId'] == null) {
+            throw new runtime.RequiredError(
+                'dashboardId',
+                'Required parameter "dashboardId" was null or undefined when calling deleteDashboardShare().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiToken", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/teams/{teamId}/dashboards/{dashboardId}/share`;
+        urlPath = urlPath.replace('{teamId}', encodeURIComponent(String(requestParameters['teamId'])));
+        urlPath = urlPath.replace('{dashboardId}', encodeURIComponent(String(requestParameters['dashboardId'])));
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Revoke a dashboard\'s share link
+     */
+    async deleteDashboardShareRaw(requestParameters: DeleteDashboardShareRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.deleteDashboardShareRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Revoke a dashboard\'s share link
+     */
+    async deleteDashboardShare(requestParameters: DeleteDashboardShareRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteDashboardShareRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Creates request options for getDashboard without sending the request
      */
     async getDashboardRequestOpts(requestParameters: GetDashboardRequest): Promise<runtime.RequestOpts> {
@@ -318,6 +525,272 @@ export class DashboardsApi extends runtime.BaseAPI {
      */
     async getDashboard(requestParameters: GetDashboardRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetDashboardResponse> {
         const response = await this.getDashboardRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for getDashboardShare without sending the request
+     */
+    async getDashboardShareRequestOpts(requestParameters: GetDashboardShareRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['teamId'] == null) {
+            throw new runtime.RequiredError(
+                'teamId',
+                'Required parameter "teamId" was null or undefined when calling getDashboardShare().'
+            );
+        }
+
+        if (requestParameters['dashboardId'] == null) {
+            throw new runtime.RequiredError(
+                'dashboardId',
+                'Required parameter "dashboardId" was null or undefined when calling getDashboardShare().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiToken", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/teams/{teamId}/dashboards/{dashboardId}/share`;
+        urlPath = urlPath.replace('{teamId}', encodeURIComponent(String(requestParameters['teamId'])));
+        urlPath = urlPath.replace('{dashboardId}', encodeURIComponent(String(requestParameters['dashboardId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Get a dashboard\'s live share link, without its token
+     */
+    async getDashboardShareRaw(requestParameters: GetDashboardShareRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetDashboardShareResponse>> {
+        const requestOptions = await this.getDashboardShareRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetDashboardShareResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Get a dashboard\'s live share link, without its token
+     */
+    async getDashboardShare(requestParameters: GetDashboardShareRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetDashboardShareResponse> {
+        const response = await this.getDashboardShareRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for getSharedDashboard without sending the request
+     */
+    async getSharedDashboardRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["Authorization"] = await this.configuration.apiKey("Authorization"); // shareToken authentication
+        }
+
+
+        let urlPath = `/v1/shared/dashboard`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Its name and widgets. A widget\'s device is the one it resolves to, and an ID outside the team or the dashboard\'s scope is left out.
+     * Read the dashboard a share link shows
+     */
+    async getSharedDashboardRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetSharedDashboardResponse>> {
+        const requestOptions = await this.getSharedDashboardRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetSharedDashboardResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Its name and widgets. A widget\'s device is the one it resolves to, and an ID outside the team or the dashboard\'s scope is left out.
+     * Read the dashboard a share link shows
+     */
+    async getSharedDashboard(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetSharedDashboardResponse> {
+        const response = await this.getSharedDashboardRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for getSharedDashboardAutomations without sending the request
+     */
+    async getSharedDashboardAutomationsRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["Authorization"] = await this.configuration.apiKey("Authorization"); // shareToken authentication
+        }
+
+
+        let urlPath = `/v1/shared/dashboard/automations`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * By `automationId`, ascending.
+     * Read the latest run of each of a shared dashboard\'s automations
+     */
+    async getSharedDashboardAutomationsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetSharedDashboardAutomationsResponse>> {
+        const requestOptions = await this.getSharedDashboardAutomationsRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetSharedDashboardAutomationsResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * By `automationId`, ascending.
+     * Read the latest run of each of a shared dashboard\'s automations
+     */
+    async getSharedDashboardAutomations(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetSharedDashboardAutomationsResponse> {
+        const response = await this.getSharedDashboardAutomationsRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for getSharedDashboardTelemetry without sending the request
+     */
+    async getSharedDashboardTelemetryRequestOpts(requestParameters: GetSharedDashboardTelemetryRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['deviceId'] == null) {
+            throw new runtime.RequiredError(
+                'deviceId',
+                'Required parameter "deviceId" was null or undefined when calling getSharedDashboardTelemetry().'
+            );
+        }
+
+        if (requestParameters['metric'] == null) {
+            throw new runtime.RequiredError(
+                'metric',
+                'Required parameter "metric" was null or undefined when calling getSharedDashboardTelemetry().'
+            );
+        }
+
+        if (requestParameters['window'] == null) {
+            throw new runtime.RequiredError(
+                'window',
+                'Required parameter "window" was null or undefined when calling getSharedDashboardTelemetry().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['deviceId'] != null) {
+            queryParameters['deviceId'] = requestParameters['deviceId'];
+        }
+
+        if (requestParameters['metric'] != null) {
+            queryParameters['metric'] = requestParameters['metric'];
+        }
+
+        if (requestParameters['window'] != null) {
+            queryParameters['window'] = requestParameters['window'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["Authorization"] = await this.configuration.apiKey("Authorization"); // shareToken authentication
+        }
+
+
+        let urlPath = `/v1/shared/dashboard/telemetry`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Bucketed averages by bucket start, ascending. Only a device and metric the dashboard\'s widgets read.
+     * Read a shared dashboard device\'s metric over a fixed window
+     */
+    async getSharedDashboardTelemetryRaw(requestParameters: GetSharedDashboardTelemetryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetSharedDashboardTelemetryResponse>> {
+        const requestOptions = await this.getSharedDashboardTelemetryRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetSharedDashboardTelemetryResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Bucketed averages by bucket start, ascending. Only a device and metric the dashboard\'s widgets read.
+     * Read a shared dashboard device\'s metric over a fixed window
+     */
+    async getSharedDashboardTelemetry(requestParameters: GetSharedDashboardTelemetryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetSharedDashboardTelemetryResponse> {
+        const response = await this.getSharedDashboardTelemetryRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for getSharedDashboardValues without sending the request
+     */
+    async getSharedDashboardValuesRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["Authorization"] = await this.configuration.apiKey("Authorization"); // shareToken authentication
+        }
+
+
+        let urlPath = `/v1/shared/dashboard/values`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * By `deviceId`, ascending. A device that has never reported has no row.
+     * Read the latest values of a shared dashboard\'s devices
+     */
+    async getSharedDashboardValuesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetSharedDashboardValuesResponse>> {
+        const requestOptions = await this.getSharedDashboardValuesRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetSharedDashboardValuesResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * By `deviceId`, ascending. A device that has never reported has no row.
+     * Read the latest values of a shared dashboard\'s devices
+     */
+    async getSharedDashboardValues(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetSharedDashboardValuesResponse> {
+        const response = await this.getSharedDashboardValuesRaw(initOverrides);
         return await response.value();
     }
 
@@ -382,6 +855,48 @@ export class DashboardsApi extends runtime.BaseAPI {
     async listDashboards(requestParameters: ListDashboardsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ListDashboardsResponse> {
         const response = await this.listDashboardsRaw(requestParameters, initOverrides);
         return await response.value();
+    }
+
+    /**
+     * Creates request options for streamSharedDashboardEvents without sending the request
+     */
+    async streamSharedDashboardEventsRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["Authorization"] = await this.configuration.apiKey("Authorization"); // shareToken authentication
+        }
+
+
+        let urlPath = `/v1/shared/dashboard/events`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * `device.state` for the dashboard\'s devices, with only the metrics its widgets read, and `automation.run` for its automations, with only the status and times. A link that stops resolving ends the stream with `sse:error`, and every stream ends within an hour: reconnect on `sse:close`.
+     * Stream a shared dashboard\'s live events
+     */
+    async streamSharedDashboardEventsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.streamSharedDashboardEventsRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * `device.state` for the dashboard\'s devices, with only the metrics its widgets read, and `automation.run` for its automations, with only the status and times. A link that stops resolving ends the stream with `sse:error`, and every stream ends within an hour: reconnect on `sse:close`.
+     * Stream a shared dashboard\'s live events
+     */
+    async streamSharedDashboardEvents(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.streamSharedDashboardEventsRaw(initOverrides);
     }
 
     /**
@@ -460,3 +975,14 @@ export class DashboardsApi extends runtime.BaseAPI {
     }
 
 }
+
+/**
+ * @export
+ */
+export const GetSharedDashboardTelemetryWindowEnum = {
+    _1h: '1h',
+    _24h: '24h',
+    _7d: '7d',
+    _30d: '30d',
+} as const;
+export type GetSharedDashboardTelemetryWindowEnum = typeof GetSharedDashboardTelemetryWindowEnum[keyof typeof GetSharedDashboardTelemetryWindowEnum];
