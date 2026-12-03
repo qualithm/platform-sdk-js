@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * Qualithm Platform API
- * Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page.  A request body with a field the endpoint doesn\'t define is refused with 400 `bad_request`, naming the field.  ## IDs  Every ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone\'s name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.  | Kind | Code | Zoned | Old prefix | | ---- | ---- | ----- | ---------- | | account | `acc` | No |  | | API token | `tok` | No |  | | audit event | `aud` | No | `evt_` | | billing adjustment | `adj` | No |  | | data-access grant | `dag` | No |  | | device authority | `dca` | No | `auth_` | | automation | `aut` | Yes |  | | campaign | `cmp` | No | `cmpn_` | | capability | `cap` | Yes |  | | command | `cmd` | Yes |  | | credential | `crd` | Yes | `cred_` | | dashboard | `dsh` | Yes | `dash_` | | device | `dvc` | Yes | `dev_` | | email dispatch | `eml` | No |  | | claim code | `enr` | Yes |  | | invite | `ivt` | No |  | | invoice | `inv` | No |  | | legal document | `lgl` | No | `doc_` | | member | `mbr` | No | `mem_` | | OAuth authorization code | `oac` | No |  | | OAuth grant | `ogr` | No |  | | OAuth token | `oat` | No | `otk_` | | one-time code | `otc` | No | `otp_` | | team plan | `pln` | No | `plan_` | | push dispatch | `psh` | No |  | | push subscription | `psb` | No | `sub_` | | automation run | `run` | Yes |  | | scope | `scp` | Yes | `spc_` | | session | `ses` | No |  | | SLA credit | `slc` | No |  | | support ticket message | `tkm` | No |  | | support ticket | `tkt` | No |  | | stats digest | `dig` | No | `dgst_` | | Polar event | `pev` | No |  | | team | `tem` | No | `tm_` | | team event | `tev` | No |  | | uptime record | `upt` | No |  | | usage rollup | `usg` | No | `use_` | | team preference | `wks` | No |  |
+ * Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page.  A request body with a field the endpoint doesn\'t define is refused with 400 `bad_request`, naming the field.  ## IDs  Every ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone\'s name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.  | Kind | Code | Zoned | Old prefix | | ---- | ---- | ----- | ---------- | | account | `acc` | No |  | | API token | `tok` | No |  | | audit event | `aud` | No | `evt_` | | billing adjustment | `adj` | No |  | | data-access grant | `dag` | No |  | | device authority | `dca` | No | `auth_` | | automation | `aut` | Yes |  | | campaign | `cmp` | No | `cmpn_` | | capability | `cap` | Yes |  | | command | `cmd` | Yes |  | | credential | `crd` | Yes | `cred_` | | dashboard | `dsh` | Yes | `dash_` | | device | `dvc` | Yes | `dev_` | | email dispatch | `eml` | No |  | | claim code | `enr` | Yes |  | | invite | `ivt` | No |  | | invoice | `inv` | No |  | | known problem | `kpb` | No |  | | known problem subscription | `kps` | No |  | | legal document | `lgl` | No | `doc_` | | member | `mbr` | No | `mem_` | | OAuth authorization code | `oac` | No |  | | OAuth grant | `ogr` | No |  | | OAuth token | `oat` | No | `otk_` | | one-time code | `otc` | No | `otp_` | | team plan | `pln` | No | `plan_` | | push dispatch | `psh` | No |  | | push subscription | `psb` | No | `sub_` | | automation run | `run` | Yes |  | | scope | `scp` | Yes | `spc_` | | session | `ses` | No |  | | SLA credit | `slc` | No |  | | support ticket message | `tkm` | No |  | | support ticket | `tkt` | No |  | | stats digest | `dig` | No | `dgst_` | | Polar event | `pev` | No |  | | team | `tem` | No | `tm_` | | team event | `tev` | No |  | | uptime record | `upt` | No |  | | usage rollup | `usg` | No | `use_` | | team preference | `wks` | No |  |
  *
  * The version of the OpenAPI document: 1
  * 
@@ -39,6 +39,11 @@ import {
     GetSupportTicketResponseToJSON,
 } from '../models/GetSupportTicketResponse.js';
 import {
+    type ListKnownProblemsResponse,
+    ListKnownProblemsResponseFromJSON,
+    ListKnownProblemsResponseToJSON,
+} from '../models/ListKnownProblemsResponse.js';
+import {
     type ListSupportTicketsResponse,
     ListSupportTicketsResponseFromJSON,
     ListSupportTicketsResponseToJSON,
@@ -53,6 +58,11 @@ import {
     OpenSupportTicketResponseFromJSON,
     OpenSupportTicketResponseToJSON,
 } from '../models/OpenSupportTicketResponse.js';
+import {
+    type SubscribeKnownProblemResponse,
+    SubscribeKnownProblemResponseFromJSON,
+    SubscribeKnownProblemResponseToJSON,
+} from '../models/SubscribeKnownProblemResponse.js';
 
 export interface AddSupportTicketMessageOperationRequest {
     /**
@@ -99,6 +109,25 @@ export interface GetSupportTicketRequest {
     ticketId: string;
 }
 
+export interface ListKnownProblemsRequest {
+    /**
+     * 
+     */
+    status?: ListKnownProblemsStatusEnum;
+    /**
+     * Only known problems that explain this error code
+     */
+    errorCode?: string;
+    /**
+     * Items per page, 1 to 100. Default 50.
+     */
+    limit?: number;
+    /**
+     * A previous page's `nextCursor`, to read the page after it
+     */
+    cursor?: string;
+}
+
 export interface ListSupportTicketsRequest {
     /**
      * A team ID: `tem_…`; also accepts the legacy `tm_…`
@@ -131,6 +160,32 @@ export interface OpenSupportTicketOperationRequest {
      * A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.
      */
     idempotencyKey?: string;
+}
+
+export interface SubscribeKnownProblemRequest {
+    /**
+     * A team ID: `tem_…`; also accepts the legacy `tm_…`
+     */
+    teamId: string;
+    /**
+     * A known problem ID: `kpb_…`
+     */
+    knownProblemId: string;
+    /**
+     * A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.
+     */
+    idempotencyKey?: string;
+}
+
+export interface UnsubscribeKnownProblemRequest {
+    /**
+     * A team ID: `tem_…`; also accepts the legacy `tm_…`
+     */
+    teamId: string;
+    /**
+     * A known problem ID: `kpb_…`
+     */
+    knownProblemId: string;
 }
 
 /**
@@ -196,7 +251,7 @@ export class SupportApi extends runtime.BaseAPI {
     }
 
     /**
-     * A message on a pending or closed ticket reopens it.
+     * A message on a pending or closed ticket reopens it, and ends its link to a known problem whose fix is deployed.
      * Add a message to a support ticket
      */
     async addSupportTicketMessageRaw(requestParameters: AddSupportTicketMessageOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AddSupportTicketMessageResponse>> {
@@ -207,7 +262,7 @@ export class SupportApi extends runtime.BaseAPI {
     }
 
     /**
-     * A message on a pending or closed ticket reopens it.
+     * A message on a pending or closed ticket reopens it, and ends its link to a known problem whose fix is deployed.
      * Add a message to a support ticket
      */
     async addSupportTicketMessage(requestParameters: AddSupportTicketMessageOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AddSupportTicketMessageResponse> {
@@ -340,6 +395,61 @@ export class SupportApi extends runtime.BaseAPI {
      */
     async getSupportTicket(requestParameters: GetSupportTicketRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetSupportTicketResponse> {
         const response = await this.getSupportTicketRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listKnownProblems without sending the request
+     */
+    async listKnownProblemsRequestOpts(requestParameters: ListKnownProblemsRequest): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        if (requestParameters['status'] != null) {
+            queryParameters['status'] = requestParameters['status'];
+        }
+
+        if (requestParameters['errorCode'] != null) {
+            queryParameters['errorCode'] = requestParameters['errorCode'];
+        }
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['cursor'] != null) {
+            queryParameters['cursor'] = requestParameters['cursor'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/v1/known-problems`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Newest first, by `createdAt` then `id`. Pass `errorCode` to check an error you hit before opening a ticket; subscribe your team to a match instead of filing.
+     * List known problems
+     */
+    async listKnownProblemsRaw(requestParameters: ListKnownProblemsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ListKnownProblemsResponse>> {
+        const requestOptions = await this.listKnownProblemsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ListKnownProblemsResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Newest first, by `createdAt` then `id`. Pass `errorCode` to check an error you hit before opening a ticket; subscribe your team to a match instead of filing.
+     * List known problems
+     */
+    async listKnownProblems(requestParameters: ListKnownProblemsRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ListKnownProblemsResponse> {
+        const response = await this.listKnownProblemsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -479,8 +589,145 @@ export class SupportApi extends runtime.BaseAPI {
         return await response.value();
     }
 
+    /**
+     * Creates request options for subscribeKnownProblem without sending the request
+     */
+    async subscribeKnownProblemRequestOpts(requestParameters: SubscribeKnownProblemRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['teamId'] == null) {
+            throw new runtime.RequiredError(
+                'teamId',
+                'Required parameter "teamId" was null or undefined when calling subscribeKnownProblem().'
+            );
+        }
+
+        if (requestParameters['knownProblemId'] == null) {
+            throw new runtime.RequiredError(
+                'knownProblemId',
+                'Required parameter "knownProblemId" was null or undefined when calling subscribeKnownProblem().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['idempotencyKey'] != null) {
+            headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
+        }
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiToken", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/teams/{teamId}/support/known-problems/{knownProblemId}/subscription`;
+        urlPath = urlPath.replace('{teamId}', encodeURIComponent(String(requestParameters['teamId'])));
+        urlPath = urlPath.replace('{knownProblemId}', encodeURIComponent(String(requestParameters['knownProblemId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Counts as the team\'s +1 instead of a ticket, and you get an email when the fix is deployed. Subscribing again changes nothing.
+     * Subscribe the team to a known problem
+     */
+    async subscribeKnownProblemRaw(requestParameters: SubscribeKnownProblemRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SubscribeKnownProblemResponse>> {
+        const requestOptions = await this.subscribeKnownProblemRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SubscribeKnownProblemResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Counts as the team\'s +1 instead of a ticket, and you get an email when the fix is deployed. Subscribing again changes nothing.
+     * Subscribe the team to a known problem
+     */
+    async subscribeKnownProblem(requestParameters: SubscribeKnownProblemRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SubscribeKnownProblemResponse> {
+        const response = await this.subscribeKnownProblemRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for unsubscribeKnownProblem without sending the request
+     */
+    async unsubscribeKnownProblemRequestOpts(requestParameters: UnsubscribeKnownProblemRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['teamId'] == null) {
+            throw new runtime.RequiredError(
+                'teamId',
+                'Required parameter "teamId" was null or undefined when calling unsubscribeKnownProblem().'
+            );
+        }
+
+        if (requestParameters['knownProblemId'] == null) {
+            throw new runtime.RequiredError(
+                'knownProblemId',
+                'Required parameter "knownProblemId" was null or undefined when calling unsubscribeKnownProblem().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiToken", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/teams/{teamId}/support/known-problems/{knownProblemId}/subscription`;
+        urlPath = urlPath.replace('{teamId}', encodeURIComponent(String(requestParameters['teamId'])));
+        urlPath = urlPath.replace('{knownProblemId}', encodeURIComponent(String(requestParameters['knownProblemId'])));
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Unsubscribing a team that isn\'t subscribed changes nothing.
+     * Unsubscribe the team from a known problem
+     */
+    async unsubscribeKnownProblemRaw(requestParameters: UnsubscribeKnownProblemRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.unsubscribeKnownProblemRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Unsubscribing a team that isn\'t subscribed changes nothing.
+     * Unsubscribe the team from a known problem
+     */
+    async unsubscribeKnownProblem(requestParameters: UnsubscribeKnownProblemRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.unsubscribeKnownProblemRaw(requestParameters, initOverrides);
+    }
+
 }
 
+/**
+ * @export
+ */
+export const ListKnownProblemsStatusEnum = {
+    open: 'open',
+    resolved: 'resolved',
+} as const;
+export type ListKnownProblemsStatusEnum = typeof ListKnownProblemsStatusEnum[keyof typeof ListKnownProblemsStatusEnum];
 /**
  * @export
  */
