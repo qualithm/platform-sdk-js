@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * Qualithm Platform API
- * Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page.  A request body with a field the endpoint doesn\'t define is refused with 400 `bad_request`, naming the field.  ## IDs  Every ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone\'s name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.  | Kind | Code | Zoned | Old prefix | | ---- | ---- | ----- | ---------- | | account | `acc` | No |  | | API token | `tok` | No |  | | audit event | `aud` | No | `evt_` | | billing adjustment | `adj` | No |  | | data-access grant | `dag` | No |  | | device authority | `dca` | No | `auth_` | | automation | `aut` | Yes |  | | campaign | `cmp` | No | `cmpn_` | | capability | `cap` | Yes |  | | command | `cmd` | Yes |  | | credential | `crd` | Yes | `cred_` | | dashboard | `dsh` | Yes | `dash_` | | device | `dvc` | Yes | `dev_` | | email dispatch | `eml` | No |  | | claim code | `enr` | Yes |  | | invite | `ivt` | No |  | | invoice | `inv` | No |  | | known problem | `kpb` | No |  | | known problem subscription | `kps` | No |  | | legal document | `lgl` | No | `doc_` | | member | `mbr` | No | `mem_` | | OAuth authorization code | `oac` | No |  | | OAuth grant | `ogr` | No |  | | OAuth token | `oat` | No | `otk_` | | one-time code | `otc` | No | `otp_` | | team plan | `pln` | No | `plan_` | | push dispatch | `psh` | No |  | | push subscription | `psb` | No | `sub_` | | automation run | `run` | Yes |  | | scope | `scp` | Yes | `spc_` | | session | `ses` | No |  | | SLA credit | `slc` | No |  | | support ticket message | `tkm` | No |  | | support ticket | `tkt` | No |  | | stats digest | `dig` | No | `dgst_` | | Polar event | `pev` | No |  | | team | `tem` | No | `tm_` | | team event | `tev` | No |  | | uptime record | `upt` | No |  | | usage rollup | `usg` | No | `use_` | | team preference | `wks` | No |  |
+ * Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page.  A request body with a field the endpoint doesn\'t define is refused with 400 `bad_request`, naming the field.  ## IDs  Every ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone\'s name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.  | Kind | Code | Zoned | Old prefix | | ---- | ---- | ----- | ---------- | | account | `acc` | No |  | | API token | `tok` | No |  | | audit event | `aud` | No | `evt_` | | billing adjustment | `adj` | No |  | | data-access grant | `dag` | No |  | | device authority | `dca` | No | `auth_` | | automation | `aut` | Yes |  | | campaign | `cmp` | No | `cmpn_` | | capability | `cap` | Yes |  | | command | `cmd` | Yes |  | | credential | `crd` | Yes | `cred_` | | dashboard | `dsh` | Yes | `dash_` | | device | `dvc` | Yes | `dev_` | | email dispatch | `eml` | No |  | | claim code | `enr` | Yes |  | | invite | `ivt` | No |  | | invoice | `inv` | No |  | | known problem | `kpb` | No |  | | known problem subscription | `kps` | No |  | | legal document | `lgl` | No | `doc_` | | member | `mbr` | No | `mem_` | | OAuth authorization code | `oac` | No |  | | OAuth grant | `ogr` | No |  | | OAuth token | `oat` | No | `otk_` | | one-time code | `otc` | No | `otp_` | | overage report | `ovr` | No |  | | team plan | `pln` | No | `plan_` | | push dispatch | `psh` | No |  | | push subscription | `psb` | No | `sub_` | | automation run | `run` | Yes |  | | scope | `scp` | Yes | `spc_` | | session | `ses` | No |  | | SLA credit | `slc` | No |  | | support ticket message | `tkm` | No |  | | support ticket | `tkt` | No |  | | stats digest | `dig` | No | `dgst_` | | Polar event | `pev` | No |  | | team | `tem` | No | `tm_` | | team event | `tev` | No |  | | uptime record | `upt` | No |  | | usage rollup | `usg` | No | `use_` | | team preference | `wks` | No |  |
  *
  * The version of the OpenAPI document: 1
  * 
@@ -31,6 +31,10 @@ export interface BillingUsageDimension {
      * True while this dimension is throttled: devices' new events are refused, or automation runs are recorded as `limited`, until the month resets. Read from the live count the platform enforces, so it can turn true before the hourly `used` reaches `limit`
      */
     throttled: boolean;
+    /**
+     * The highest share of `limit` used this month that notifies the team's owners: 50, 80 or 100, or 0 below half. Read from the hourly `used`
+     */
+    threshold: number;
 }
 
 /**
@@ -40,6 +44,7 @@ export function instanceOfBillingUsageDimension(value: object): value is Billing
     if (!('used' in value) || value['used'] === undefined) return false;
     if (!('limit' in value) || value['limit'] === undefined) return false;
     if (!('throttled' in value) || value['throttled'] === undefined) return false;
+    if (!('threshold' in value) || value['threshold'] === undefined) return false;
     return true;
 }
 
@@ -56,6 +61,7 @@ export function BillingUsageDimensionFromJSONTyped(json: any, ignoreDiscriminato
         'used': json['used'],
         'limit': json['limit'],
         'throttled': json['throttled'],
+        'threshold': json['threshold'],
     };
 }
 
@@ -73,6 +79,7 @@ export function BillingUsageDimensionToJSONTyped(value?: BillingUsageDimension |
         'used': value['used'],
         'limit': value['limit'],
         'throttled': value['throttled'],
+        'threshold': value['threshold'],
     };
 }
 
