@@ -12,53 +12,60 @@
  * Do not edit the class manually.
  */
 
-import { mapValues } from '../runtime.js';
+import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime.js';
 /**
- * 
+ * The stream has reached its lifetime, and the server closes it after `closeInMs`: open a new one.
  * @export
- * @interface TriggerAutomationResponseData
+ * @interface StreamRotate
  */
-export interface TriggerAutomationResponseData {
+export interface StreamRotate {
     /**
-     * The queued run's id
+     * When the event was sent
      */
-    runId: string;
+    sentAt: Date;
+    /**
+     * The server closes the stream this many milliseconds from now
+     */
+    closeInMs: number;
 }
 
 /**
- * Check if a given object implements the TriggerAutomationResponseData interface.
+ * Check if a given object implements the StreamRotate interface.
  */
-export function instanceOfTriggerAutomationResponseData(value: object): value is TriggerAutomationResponseData {
-    if (!('runId' in value) || value['runId'] === undefined) return false;
+export function instanceOfStreamRotate(value: object): value is StreamRotate {
+    if (!('sentAt' in value) || value['sentAt'] === undefined) return false;
+    if (!('closeInMs' in value) || value['closeInMs'] === undefined) return false;
     return true;
 }
 
-export function TriggerAutomationResponseDataFromJSON(json: any): TriggerAutomationResponseData {
-    return TriggerAutomationResponseDataFromJSONTyped(json, false);
+export function StreamRotateFromJSON(json: any): StreamRotate {
+    return StreamRotateFromJSONTyped(json, false);
 }
 
-export function TriggerAutomationResponseDataFromJSONTyped(json: any, ignoreDiscriminator: boolean): TriggerAutomationResponseData {
+export function StreamRotateFromJSONTyped(json: any, ignoreDiscriminator: boolean): StreamRotate {
     if (json == null) {
         return json;
     }
     return {
         
-        'runId': json['runId'],
+        'sentAt': (json['sentAt'] == null ? json['sentAt'] : parseDateTime(json['sentAt'])),
+        'closeInMs': json['closeInMs'],
     };
 }
 
-export function TriggerAutomationResponseDataToJSON(json: any): TriggerAutomationResponseData {
-    return TriggerAutomationResponseDataToJSONTyped(json, false);
+export function StreamRotateToJSON(json: any): StreamRotate {
+    return StreamRotateToJSONTyped(json, false);
 }
 
-export function TriggerAutomationResponseDataToJSONTyped(value?: TriggerAutomationResponseData | null, ignoreDiscriminator: boolean = false): any {
+export function StreamRotateToJSONTyped(value?: StreamRotate | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
 
     return {
         
-        'runId': value['runId'],
+        'sentAt': value['sentAt'] == null ? value['sentAt'] : serializeDateTime(value['sentAt']),
+        'closeInMs': value['closeInMs'],
     };
 }
 

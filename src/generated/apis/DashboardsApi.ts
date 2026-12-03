@@ -69,6 +69,11 @@ import {
     ListDashboardsResponseToJSON,
 } from '../models/ListDashboardsResponse.js';
 import {
+    type StreamSharedDashboardEvents200Response,
+    StreamSharedDashboardEvents200ResponseFromJSON,
+    StreamSharedDashboardEvents200ResponseToJSON,
+} from '../models/StreamSharedDashboardEvents200Response.js';
+import {
     type UpdateDashboardRequest,
     UpdateDashboardRequestFromJSON,
     UpdateDashboardRequestToJSON,
@@ -881,22 +886,23 @@ export class DashboardsApi extends runtime.BaseAPI {
     }
 
     /**
-     * `device.state` for the dashboard\'s devices, with only the metrics its widgets read, and `automation.run` for its automations, with only the status and times. A link that stops resolving ends the stream with `sse:error`, and every stream ends within an hour: reconnect on `sse:close`.
+     * `device.state` for the dashboard\'s devices, with only the metrics its widgets read, and `automation.run` for its automations, with only the status and times. The SSE `id:` field restarts at 1 on each connection and carries no replay: a request with `Last-Event-ID` gets `sse:gap` right after `sse:open`, so re-read the dashboard. A link that stops resolving ends the stream with `sse:error`, and every stream ends within an hour: reconnect on `sse:close`.
      * Stream a shared dashboard\'s live events
      */
-    async streamSharedDashboardEventsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+    async streamSharedDashboardEventsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<StreamSharedDashboardEvents200Response>> {
         const requestOptions = await this.streamSharedDashboardEventsRequestOpts();
         const response = await this.request(requestOptions, initOverrides);
 
-        return new runtime.VoidApiResponse(response);
+        return new runtime.JSONApiResponse(response, (jsonValue) => StreamSharedDashboardEvents200ResponseFromJSON(jsonValue));
     }
 
     /**
-     * `device.state` for the dashboard\'s devices, with only the metrics its widgets read, and `automation.run` for its automations, with only the status and times. A link that stops resolving ends the stream with `sse:error`, and every stream ends within an hour: reconnect on `sse:close`.
+     * `device.state` for the dashboard\'s devices, with only the metrics its widgets read, and `automation.run` for its automations, with only the status and times. The SSE `id:` field restarts at 1 on each connection and carries no replay: a request with `Last-Event-ID` gets `sse:gap` right after `sse:open`, so re-read the dashboard. A link that stops resolving ends the stream with `sse:error`, and every stream ends within an hour: reconnect on `sse:close`.
      * Stream a shared dashboard\'s live events
      */
-    async streamSharedDashboardEvents(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
-        await this.streamSharedDashboardEventsRaw(initOverrides);
+    async streamSharedDashboardEvents(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StreamSharedDashboardEvents200Response> {
+        const response = await this.streamSharedDashboardEventsRaw(initOverrides);
+        return await response.value();
     }
 
     /**
