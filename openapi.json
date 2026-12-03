@@ -3,7 +3,7 @@
   "info": {
     "title": "Qualithm Platform API",
     "version": "1",
-    "description": "Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page.\n\nA request body with a field the endpoint doesn't define is refused with 400 `bad_request`, naming the field.\n\n## IDs\n\nEvery ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone's name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.\n\n| Kind | Code | Zoned | Old prefix |\n| ---- | ---- | ----- | ---------- |\n| account | `acc` | No |  |\n| API token | `tok` | No |  |\n| audit event | `aud` | No | `evt_` |\n| billing adjustment | `adj` | No |  |\n| data-access grant | `dag` | No |  |\n| device authority | `dca` | No | `auth_` |\n| automation | `aut` | Yes |  |\n| campaign | `cmp` | No | `cmpn_` |\n| capability | `cap` | Yes |  |\n| command | `cmd` | Yes |  |\n| credential | `crd` | Yes | `cred_` |\n| dashboard | `dsh` | Yes | `dash_` |\n| device | `dvc` | Yes | `dev_` |\n| email dispatch | `eml` | No |  |\n| claim code | `enr` | Yes |  |\n| invite | `ivt` | No |  |\n| invoice | `inv` | No |  |\n| known problem | `kpb` | No |  |\n| known problem subscription | `kps` | No |  |\n| legal document | `lgl` | No | `doc_` |\n| member | `mbr` | No | `mem_` |\n| OAuth authorization code | `oac` | No |  |\n| OAuth grant | `ogr` | No |  |\n| OAuth token | `oat` | No | `otk_` |\n| one-time code | `otc` | No | `otp_` |\n| overage report | `ovr` | No |  |\n| team plan | `pln` | No | `plan_` |\n| push dispatch | `psh` | No |  |\n| push subscription | `psb` | No | `sub_` |\n| automation run | `run` | Yes |  |\n| scope | `scp` | Yes | `spc_` |\n| session | `ses` | No |  |\n| SLA credit | `slc` | No |  |\n| support ticket message | `tkm` | No |  |\n| support ticket | `tkt` | No |  |\n| stats digest | `dig` | No | `dgst_` |\n| Polar event | `pev` | No |  |\n| team | `tem` | No | `tm_` |\n| team event | `tev` | No |  |\n| uptime record | `upt` | No |  |\n| usage rollup | `usg` | No | `use_` |\n| team preference | `wks` | No |  |"
+    "description": "Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page.\n\nA request body with a field the endpoint doesn't define is refused with 400 `bad_request`, naming the field.\n\n## IDs\n\nEvery ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone's name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.\n\n| Kind | Code | Zoned | Old prefix |\n| ---- | ---- | ----- | ---------- |\n| account | `acc` | No |  |\n| API token | `tok` | No |  |\n| audit event | `aud` | No | `evt_` |\n| billing adjustment | `adj` | No |  |\n| data-access grant | `dag` | No |  |\n| device authority | `dca` | No | `auth_` |\n| automation | `aut` | Yes |  |\n| campaign | `cmp` | No | `cmpn_` |\n| capability | `cap` | Yes |  |\n| command | `cmd` | Yes |  |\n| credential | `crd` | Yes | `cred_` |\n| dashboard | `dsh` | Yes | `dash_` |\n| dashboard share link | `shr` | Yes |  |\n| device | `dvc` | Yes | `dev_` |\n| email dispatch | `eml` | No |  |\n| claim code | `enr` | Yes |  |\n| invite | `ivt` | No |  |\n| invoice | `inv` | No |  |\n| known problem | `kpb` | No |  |\n| known problem subscription | `kps` | No |  |\n| legal document | `lgl` | No | `doc_` |\n| member | `mbr` | No | `mem_` |\n| OAuth authorization code | `oac` | No |  |\n| OAuth grant | `ogr` | No |  |\n| OAuth token | `oat` | No | `otk_` |\n| one-time code | `otc` | No | `otp_` |\n| overage report | `ovr` | No |  |\n| team plan | `pln` | No | `plan_` |\n| push dispatch | `psh` | No |  |\n| push subscription | `psb` | No | `sub_` |\n| automation run | `run` | Yes |  |\n| scope | `scp` | Yes | `spc_` |\n| session | `ses` | No |  |\n| SLA credit | `slc` | No |  |\n| support ticket message | `tkm` | No |  |\n| support ticket | `tkt` | No |  |\n| stats digest | `dig` | No | `dgst_` |\n| Polar event | `pev` | No |  |\n| team | `tem` | No | `tm_` |\n| team event | `tev` | No |  |\n| uptime record | `upt` | No |  |\n| usage rollup | `usg` | No | `use_` |\n| team preference | `wks` | No |  |"
   },
   "paths": {
     "/v1/teams/{teamId}/api-tokens/{tokenId}": {
@@ -947,6 +947,301 @@
           },
           "412": {
             "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/teams/{teamId}/dashboards/{dashboardId}/share": {
+      "get": {
+        "operationId": "getDashboardShare",
+        "x-qualithm-audience": "management",
+        "summary": "Get a dashboard's live share link, without its token",
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "x-qualithm-permission": "dashboard.read",
+        "x-qualithm-roles": [
+          "owner",
+          "manager",
+          "viewer"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "description": "The team the request acts on",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:tem_|tm_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "tem_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "dashboardId",
+            "in": "path",
+            "required": true,
+            "description": "A dashboard ID: `dsh_<zone>_…`; also accepts the legacy `dash_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:dsh_(?:defraa|sgsina|usnyca)_|dsh_|dash_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "dsh_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get a dashboard's live share link, without its token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetDashboardShareResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createDashboardShare",
+        "x-qualithm-audience": "management",
+        "summary": "Create a dashboard's share link",
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "x-qualithm-permission": "dashboard.write",
+        "x-qualithm-roles": [
+          "owner",
+          "manager"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "description": "The team the request acts on",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:tem_|tm_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "tem_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "dashboardId",
+            "in": "path",
+            "required": true,
+            "description": "A dashboard ID: `dsh_<zone>_…`; also accepts the legacy `dash_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:dsh_(?:defraa|sgsina|usnyca)_|dsh_|dash_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "dsh_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Create a dashboard's share link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateDashboardShareResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteDashboardShare",
+        "x-qualithm-audience": "management",
+        "summary": "Revoke a dashboard's share link",
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "x-qualithm-permission": "dashboard.write",
+        "x-qualithm-roles": [
+          "owner",
+          "manager"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "description": "The team the request acts on",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:tem_|tm_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "tem_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "dashboardId",
+            "in": "path",
+            "required": true,
+            "description": "A dashboard ID: `dsh_<zone>_…`; also accepts the legacy `dash_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:dsh_(?:defraa|sgsina|usnyca)_|dsh_|dash_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "dsh_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoke a dashboard's share link",
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
@@ -6201,6 +6496,362 @@
         }
       }
     },
+    "/v1/shared/dashboard": {
+      "get": {
+        "operationId": "getSharedDashboard",
+        "x-qualithm-audience": "management",
+        "summary": "Read the dashboard a share link shows",
+        "description": "Its name and widgets. A widget's device is the one it resolves to, and an ID outside the team or the dashboard's scope is left out.",
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [
+          {
+            "shareToken": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Read the dashboard a share link shows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSharedDashboardResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/shared/dashboard/values": {
+      "get": {
+        "operationId": "getSharedDashboardValues",
+        "x-qualithm-audience": "management",
+        "summary": "Read the latest values of a shared dashboard's devices",
+        "description": "By `deviceId`, ascending. A device that has never reported has no row.",
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [
+          {
+            "shareToken": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Read the latest values of a shared dashboard's devices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSharedDashboardValuesResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/shared/dashboard/telemetry": {
+      "get": {
+        "operationId": "getSharedDashboardTelemetry",
+        "x-qualithm-audience": "management",
+        "summary": "Read a shared dashboard device's metric over a fixed window",
+        "description": "Bucketed averages by bucket start, ascending. Only a device and metric the dashboard's widgets read.",
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [
+          {
+            "shareToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "query",
+            "required": true,
+            "description": "A device the dashboard names",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": true,
+            "description": "A metric the dashboard reads from that device: 1 to 64 ASCII letters, digits, `_`, `.` or `-`",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_.-]{1,64}$"
+            }
+          },
+          {
+            "name": "window",
+            "in": "query",
+            "required": true,
+            "description": "How far back to read; the server picks the bucket",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1h",
+                "24h",
+                "7d",
+                "30d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read a shared dashboard device's metric over a fixed window",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSharedDashboardTelemetryResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/shared/dashboard/automations": {
+      "get": {
+        "operationId": "getSharedDashboardAutomations",
+        "x-qualithm-audience": "management",
+        "summary": "Read the latest run of each of a shared dashboard's automations",
+        "description": "By `automationId`, ascending.",
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [
+          {
+            "shareToken": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Read the latest run of each of a shared dashboard's automations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSharedDashboardAutomationsResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/shared/dashboard/events": {
+      "get": {
+        "operationId": "streamSharedDashboardEvents",
+        "x-qualithm-audience": "management",
+        "summary": "Stream a shared dashboard's live events",
+        "description": "`device.state` for the dashboard's devices, with only the metrics its widgets read, and `automation.run` for its automations, with only the status and times. A link that stops resolving ends the stream with `sse:error`, and every stream ends within an hour: reconnect on `sse:close`.",
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [
+          {
+            "shareToken": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Stream a shared dashboard's live events",
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      }
+    },
     "/v1/known-problems": {
       "get": {
         "operationId": "listKnownProblems",
@@ -6435,6 +7086,7 @@
             "name": "status",
             "in": "query",
             "required": false,
+            "description": "Tickets in this status; repeat `status` to list tickets in any of several",
             "schema": {
               "type": "string",
               "enum": [
@@ -9085,7 +9737,10 @@
           "scope_too_deep",
           "scope_limit",
           "payload_too_large",
-          "role_needs_plan"
+          "role_needs_plan",
+          "share_needs_plan",
+          "share_not_found",
+          "share_streams_limited"
         ],
         "description": "A stable machine code. Branch on it, never on `message`; decode an unknown value to a fallback."
       },
@@ -11441,6 +12096,82 @@
           "nextCursor"
         ]
       },
+      "DashboardShare": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?:shr_(?:defraa|sgsina|usnyca)_|shr_)[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "A dashboard share link ID: `shr_<zone>_…`",
+            "example": "shr_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+          },
+          "dashboardId": {
+            "type": "string",
+            "pattern": "^(?:dsh_(?:defraa|sgsina|usnyca)_|dsh_|dash_)[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "A dashboard ID: `dsh_<zone>_…`; also accepts the legacy `dash_…`",
+            "example": "dsh_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+          },
+          "createdBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:acc_)[0-9A-HJKMNP-TV-Z]{26}$",
+                "description": "An account ID: `acc_…`",
+                "example": "acc_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The account that created the link"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC time, RFC 3339",
+            "example": "2026-10-26T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "dashboardId",
+          "createdBy",
+          "createdAt"
+        ]
+      },
+      "CreatedDashboardShare": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?:shr_(?:defraa|sgsina|usnyca)_|shr_)[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "A dashboard share link ID: `shr_<zone>_…`",
+            "example": "shr_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+          },
+          "dashboardId": {
+            "type": "string",
+            "pattern": "^(?:dsh_(?:defraa|sgsina|usnyca)_|dsh_|dash_)[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "A dashboard ID: `dsh_<zone>_…`; also accepts the legacy `dash_…`",
+            "example": "dsh_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC time, RFC 3339",
+            "example": "2026-10-26T09:30:00.000Z"
+          },
+          "token": {
+            "type": "string",
+            "description": "The share token, sent as `Authorization: Share <token>`; shown once, never retrievable again"
+          }
+        },
+        "required": [
+          "id",
+          "dashboardId",
+          "createdAt",
+          "token"
+        ]
+      },
       "DeviceCheck": {
         "type": "object",
         "properties": {
@@ -11990,6 +12721,17 @@
               "system"
             ]
           },
+          "authorName": {
+            "description": "Who wrote it: the team member, the person who mailed the ticket in, or Qualithm Support; null when unknown",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "body": {
             "type": "string"
           },
@@ -12004,6 +12746,7 @@
           "id",
           "ticketId",
           "authorKind",
+          "authorName",
           "body",
           "createdAt"
         ]
@@ -12743,7 +13486,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^(?:acc_|tok_|aud_|evt_|adj_|dag_|dca_|auth_|aut_(?:defraa|sgsina|usnyca)_|aut_|cmp_|cmpn_|cap_(?:defraa|sgsina|usnyca)_|cap_|cmd_(?:defraa|sgsina|usnyca)_|cmd_|crd_(?:defraa|sgsina|usnyca)_|crd_|cred_|dsh_(?:defraa|sgsina|usnyca)_|dsh_|dash_|dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_|eml_|enr_(?:defraa|sgsina|usnyca)_|enr_|ivt_|inv_|kpb_|kps_|lgl_|doc_|mbr_|mem_|oac_|ogr_|oat_|otk_|otc_|otp_|ovr_|pln_|plan_|psh_|psb_|sub_|run_(?:defraa|sgsina|usnyca)_|run_|scp_(?:defraa|sgsina|usnyca)_|scp_|spc_|ses_|slc_|tkm_|tkt_|dig_|dgst_|pev_|tem_|tm_|tev_|upt_|usg_|use_|wks_)[0-9A-HJKMNP-TV-Z]{26}$",
+                "pattern": "^(?:acc_|tok_|aud_|evt_|adj_|dag_|dca_|auth_|aut_(?:defraa|sgsina|usnyca)_|aut_|cmp_|cmpn_|cap_(?:defraa|sgsina|usnyca)_|cap_|cmd_(?:defraa|sgsina|usnyca)_|cmd_|crd_(?:defraa|sgsina|usnyca)_|crd_|cred_|dsh_(?:defraa|sgsina|usnyca)_|dsh_|dash_|shr_(?:defraa|sgsina|usnyca)_|shr_|dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_|eml_|enr_(?:defraa|sgsina|usnyca)_|enr_|ivt_|inv_|kpb_|kps_|lgl_|doc_|mbr_|mem_|oac_|ogr_|oat_|otk_|otc_|otp_|ovr_|pln_|plan_|psh_|psb_|sub_|run_(?:defraa|sgsina|usnyca)_|run_|scp_(?:defraa|sgsina|usnyca)_|scp_|spc_|ses_|slc_|tkm_|tkt_|dig_|dgst_|pev_|tem_|tm_|tev_|upt_|usg_|use_|wks_)[0-9A-HJKMNP-TV-Z]{26}$",
                 "description": "An ID of any kind: `<kind>_[<zone>_]<ULID>`",
                 "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
               },
@@ -12763,7 +13506,7 @@
           },
           "targetId": {
             "type": "string",
-            "pattern": "^(?:acc_|tok_|aud_|evt_|adj_|dag_|dca_|auth_|aut_(?:defraa|sgsina|usnyca)_|aut_|cmp_|cmpn_|cap_(?:defraa|sgsina|usnyca)_|cap_|cmd_(?:defraa|sgsina|usnyca)_|cmd_|crd_(?:defraa|sgsina|usnyca)_|crd_|cred_|dsh_(?:defraa|sgsina|usnyca)_|dsh_|dash_|dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_|eml_|enr_(?:defraa|sgsina|usnyca)_|enr_|ivt_|inv_|kpb_|kps_|lgl_|doc_|mbr_|mem_|oac_|ogr_|oat_|otk_|otc_|otp_|ovr_|pln_|plan_|psh_|psb_|sub_|run_(?:defraa|sgsina|usnyca)_|run_|scp_(?:defraa|sgsina|usnyca)_|scp_|spc_|ses_|slc_|tkm_|tkt_|dig_|dgst_|pev_|tem_|tm_|tev_|upt_|usg_|use_|wks_)[0-9A-HJKMNP-TV-Z]{26}$",
+            "pattern": "^(?:acc_|tok_|aud_|evt_|adj_|dag_|dca_|auth_|aut_(?:defraa|sgsina|usnyca)_|aut_|cmp_|cmpn_|cap_(?:defraa|sgsina|usnyca)_|cap_|cmd_(?:defraa|sgsina|usnyca)_|cmd_|crd_(?:defraa|sgsina|usnyca)_|crd_|cred_|dsh_(?:defraa|sgsina|usnyca)_|dsh_|dash_|shr_(?:defraa|sgsina|usnyca)_|shr_|dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_|eml_|enr_(?:defraa|sgsina|usnyca)_|enr_|ivt_|inv_|kpb_|kps_|lgl_|doc_|mbr_|mem_|oac_|ogr_|oat_|otk_|otc_|otp_|ovr_|pln_|plan_|psh_|psb_|sub_|run_(?:defraa|sgsina|usnyca)_|run_|scp_(?:defraa|sgsina|usnyca)_|scp_|spc_|ses_|slc_|tkm_|tkt_|dig_|dgst_|pev_|tem_|tm_|tev_|upt_|usg_|use_|wks_)[0-9A-HJKMNP-TV-Z]{26}$",
             "description": "An ID of any kind: `<kind>_[<zone>_]<ULID>`",
             "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
           },
@@ -13752,6 +14495,17 @@
           "data"
         ]
       },
+      "GetDashboardShareResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DashboardShare"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "ListDashboardsResponse": {
         "type": "object",
         "properties": {
@@ -13896,6 +14650,221 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/ScopePage"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetSharedDashboardResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "widgets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DashboardWidget"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "widgets"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetSharedDashboardValuesResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "devices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "deviceId": {
+                      "type": "string",
+                      "pattern": "^(?:dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_)[0-9A-HJKMNP-TV-Z]{26}$",
+                      "description": "A device ID: `dvc_<zone>_…`; also accepts the legacy `dev_…`",
+                      "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+                    },
+                    "online": {
+                      "type": "boolean",
+                      "description": "Whether the device was seen within the offline window"
+                    },
+                    "lastSeenAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "UTC time, RFC 3339",
+                      "example": "2026-10-26T09:30:00.000Z"
+                    },
+                    "metrics": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "number"
+                      },
+                      "description": "The latest value of each metric the dashboard's widgets read"
+                    }
+                  },
+                  "required": [
+                    "deviceId",
+                    "online",
+                    "lastSeenAt",
+                    "metrics"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "devices"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetSharedDashboardTelemetryResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "string",
+                "enum": [
+                  "1h",
+                  "24h",
+                  "7d",
+                  "30d"
+                ]
+              },
+              "bucketSeconds": {
+                "type": "integer",
+                "description": "The bucket width the server chose",
+                "format": "int64"
+              },
+              "from": {
+                "type": "string",
+                "format": "date-time",
+                "description": "UTC time, RFC 3339",
+                "example": "2026-10-26T09:30:00.000Z"
+              },
+              "to": {
+                "type": "string",
+                "format": "date-time",
+                "description": "UTC time, RFC 3339",
+                "example": "2026-10-26T09:30:00.000Z"
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TelemetryPoint"
+                }
+              }
+            },
+            "required": [
+              "window",
+              "bucketSeconds",
+              "from",
+              "to",
+              "points"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetSharedDashboardAutomationsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "automations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "automationId": {
+                      "type": "string",
+                      "pattern": "^(?:aut_(?:defraa|sgsina|usnyca)_|aut_)[0-9A-HJKMNP-TV-Z]{26}$",
+                      "description": "An automation ID: `aut_<zone>_…`; also accepts the legacy `aut_…`",
+                      "example": "aut_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+                    },
+                    "latestRun": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "pending",
+                                "succeeded",
+                                "failed",
+                                "skipped",
+                                "limited"
+                              ]
+                            },
+                            "triggeredAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "UTC time, RFC 3339",
+                              "example": "2026-10-26T09:30:00.000Z"
+                            },
+                            "executedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "description": "UTC time, RFC 3339",
+                                  "example": "2026-10-26T09:30:00.000Z"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "triggeredAt",
+                            "executedAt"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Its newest run; null when it has not run"
+                    }
+                  },
+                  "required": [
+                    "automationId",
+                    "latestRun"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "automations"
+            ]
           }
         },
         "required": [
@@ -14700,6 +15669,17 @@
           "name"
         ]
       },
+      "CreateDashboardShareResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CreatedDashboardShare"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "CreateDeviceResponse": {
         "type": "object",
         "properties": {
@@ -15199,6 +16179,12 @@
         "scheme": "bearer",
         "bearerFormat": "qm_tok_…",
         "description": "An API token, created with `POST /api-tokens` and pinned to one team."
+      },
+      "shareToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "A dashboard share link's token, sent as `Authorization: Share <token>`; it reads one dashboard."
       },
       "triggerSecret": {
         "type": "http",
