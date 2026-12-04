@@ -13,23 +13,8 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime.js';
-import type { SharedDeviceStateChangeAnyOf } from './SharedDeviceStateChangeAnyOf.js';
-import {
-    SharedDeviceStateChangeAnyOfFromJSON,
-    SharedDeviceStateChangeAnyOfFromJSONTyped,
-    SharedDeviceStateChangeAnyOfToJSON,
-    SharedDeviceStateChangeAnyOfToJSONTyped,
-} from './SharedDeviceStateChangeAnyOf.js';
-import type { DeviceStateChangeAnyOf1 } from './DeviceStateChangeAnyOf1.js';
-import {
-    DeviceStateChangeAnyOf1FromJSON,
-    DeviceStateChangeAnyOf1FromJSONTyped,
-    DeviceStateChangeAnyOf1ToJSON,
-    DeviceStateChangeAnyOf1ToJSONTyped,
-} from './DeviceStateChangeAnyOf1.js';
-
 /**
- * A dashboard device's current state, sent when it reports and when it goes offline.
+ * A dashboard device's current state, sent when it reports and when it goes offline. An offline device's event carries only `deviceId` and `online`.
  * @export
  * @interface SharedDeviceStateChange
  */
@@ -39,28 +24,18 @@ export interface SharedDeviceStateChange {
      */
     deviceId: string;
     /**
-     * 
+     * Whether the device is online. When false, the event carries only `deviceId`
      */
-    online: SharedDeviceStateChangeOnlineEnum;
+    online: boolean;
     /**
-     * When the device was last seen
+     * When the device was last seen. Present while `online` is true
      */
-    lastSeenAt: Date;
+    lastSeenAt?: Date;
     /**
-     * Newest value of each metric the dashboard's widgets read
+     * Newest value of each metric the dashboard's widgets read. Present while `online` is true
      */
-    metrics: { [key: string]: number; };
+    metrics?: { [key: string]: number; };
 }
-
-
-/**
- * @export
- */
-export const SharedDeviceStateChangeOnlineEnum = {
-    false: false,
-} as const;
-export type SharedDeviceStateChangeOnlineEnum = typeof SharedDeviceStateChangeOnlineEnum[keyof typeof SharedDeviceStateChangeOnlineEnum];
-
 
 /**
  * Check if a given object implements the SharedDeviceStateChange interface.
@@ -68,10 +43,6 @@ export type SharedDeviceStateChangeOnlineEnum = typeof SharedDeviceStateChangeOn
 export function instanceOfSharedDeviceStateChange(value: object): value is SharedDeviceStateChange {
     if (!('deviceId' in value) || value['deviceId'] === undefined) return false;
     if (!('online' in value) || value['online'] === undefined) return false;
-    
-    if (value['online'] !== false) return false;
-    if (!('lastSeenAt' in value) || value['lastSeenAt'] === undefined) return false;
-    if (!('metrics' in value) || value['metrics'] === undefined) return false;
     return true;
 }
 
@@ -87,8 +58,8 @@ export function SharedDeviceStateChangeFromJSONTyped(json: any, ignoreDiscrimina
         
         'deviceId': json['deviceId'],
         'online': json['online'],
-        'lastSeenAt': (json['lastSeenAt'] == null ? json['lastSeenAt'] : parseDateTime(json['lastSeenAt'])),
-        'metrics': json['metrics'],
+        'lastSeenAt': json['lastSeenAt'] == null ? undefined : (parseDateTime(json['lastSeenAt'])),
+        'metrics': json['metrics'] == null ? undefined : json['metrics'],
     };
 }
 
