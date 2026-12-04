@@ -20,32 +20,20 @@ import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime }
  */
 export interface StreamOpen {
     /**
-     * 
+     * Always true
      */
-    ok: StreamOpenOkEnum;
+    ok: boolean;
     /**
      * When the event was sent
      */
     sentAt: Date;
 }
 
-
-/**
- * @export
- */
-export const StreamOpenOkEnum = {
-    true: true,
-} as const;
-export type StreamOpenOkEnum = typeof StreamOpenOkEnum[keyof typeof StreamOpenOkEnum];
-
-
 /**
  * Check if a given object implements the StreamOpen interface.
  */
 export function instanceOfStreamOpen(value: object): value is StreamOpen {
     if (!('ok' in value) || value['ok'] === undefined) return false;
-    
-    if (value['ok'] !== true) return false;
     if (!('sentAt' in value) || value['sentAt'] === undefined) return false;
     return true;
 }
