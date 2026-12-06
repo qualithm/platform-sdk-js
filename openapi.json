@@ -14369,7 +14369,7 @@
         "properties": {
           "ok": {
             "type": "boolean",
-            "const": true
+            "description": "Always true"
           },
           "sentAt": {
             "type": "string",
@@ -14488,133 +14488,82 @@
         "description": "The stream is ending. Always the last event; reconnect unless an `sse:error` came first."
       },
       "DeviceStateChange": {
-        "anyOf": [
-          {
-            "type": "object",
-            "properties": {
-              "deviceId": {
-                "type": "string",
-                "pattern": "^(?:dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_)[0-9A-HJKMNP-TV-Z]{26}$",
-                "description": "A device ID: `dvc_<zone>_…`; also accepts the legacy `dev_…`",
-                "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
-              },
-              "scopeId": {
-                "type": "string",
-                "pattern": "^(?:scp_(?:defraa|sgsina|usnyca)_|scp_|spc_)[0-9A-HJKMNP-TV-Z]{26}$",
-                "description": "A scope ID: `scp_<zone>_…`; also accepts the legacy `spc_…`",
-                "example": "scp_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
-              },
-              "online": {
-                "type": "boolean",
-                "const": true
-              },
-              "lastSeenAt": {
-                "type": "string",
-                "format": "date-time",
-                "description": "When the device was last seen",
-                "example": "2026-10-26T09:30:00.000Z"
-              },
-              "metrics": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string"
-                },
-                "additionalProperties": {
-                  "type": "number"
-                },
-                "description": "Newest value per metric"
-              }
-            },
-            "required": [
-              "deviceId",
-              "scopeId",
-              "online",
-              "lastSeenAt",
-              "metrics"
-            ]
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "pattern": "^(?:dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_)[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "A device ID: `dvc_<zone>_…`; also accepts the legacy `dev_…`",
+            "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
           },
-          {
+          "online": {
+            "type": "boolean",
+            "description": "Whether the device is online. When false, the event carries only `deviceId`"
+          },
+          "scopeId": {
+            "description": "The device's scope. Present while `online` is true",
+            "type": "string",
+            "pattern": "^(?:scp_(?:defraa|sgsina|usnyca)_|scp_|spc_)[0-9A-HJKMNP-TV-Z]{26}$",
+            "example": "scp_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+          },
+          "lastSeenAt": {
+            "description": "When the device was last seen. Present while `online` is true",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-26T09:30:00.000Z"
+          },
+          "metrics": {
+            "description": "Newest value per metric. Present while `online` is true",
             "type": "object",
-            "properties": {
-              "deviceId": {
-                "type": "string",
-                "pattern": "^(?:dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_)[0-9A-HJKMNP-TV-Z]{26}$",
-                "description": "A device ID: `dvc_<zone>_…`; also accepts the legacy `dev_…`",
-                "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
-              },
-              "online": {
-                "type": "boolean",
-                "const": false
-              }
+            "propertyNames": {
+              "type": "string"
             },
-            "required": [
-              "deviceId",
-              "online"
-            ]
+            "additionalProperties": {
+              "type": "number"
+            }
           }
+        },
+        "required": [
+          "deviceId",
+          "online"
         ],
-        "description": "A device's current state, sent when it reports and when it goes offline."
+        "description": "A device's current state, sent when it reports and when it goes offline. An offline device's event carries only `deviceId` and `online`."
       },
       "SharedDeviceStateChange": {
-        "anyOf": [
-          {
-            "type": "object",
-            "properties": {
-              "deviceId": {
-                "type": "string",
-                "pattern": "^(?:dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_)[0-9A-HJKMNP-TV-Z]{26}$",
-                "description": "A device ID: `dvc_<zone>_…`; also accepts the legacy `dev_…`",
-                "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
-              },
-              "online": {
-                "type": "boolean",
-                "const": true
-              },
-              "lastSeenAt": {
-                "type": "string",
-                "format": "date-time",
-                "description": "When the device was last seen",
-                "example": "2026-10-26T09:30:00.000Z"
-              },
-              "metrics": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string"
-                },
-                "additionalProperties": {
-                  "type": "number"
-                },
-                "description": "Newest value of each metric the dashboard's widgets read"
-              }
-            },
-            "required": [
-              "deviceId",
-              "online",
-              "lastSeenAt",
-              "metrics"
-            ]
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "pattern": "^(?:dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_)[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "A device ID: `dvc_<zone>_…`; also accepts the legacy `dev_…`",
+            "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
           },
-          {
+          "online": {
+            "type": "boolean",
+            "description": "Whether the device is online. When false, the event carries only `deviceId`"
+          },
+          "lastSeenAt": {
+            "description": "When the device was last seen. Present while `online` is true",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-26T09:30:00.000Z"
+          },
+          "metrics": {
+            "description": "Newest value of each metric the dashboard's widgets read. Present while `online` is true",
             "type": "object",
-            "properties": {
-              "deviceId": {
-                "type": "string",
-                "pattern": "^(?:dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_)[0-9A-HJKMNP-TV-Z]{26}$",
-                "description": "A device ID: `dvc_<zone>_…`; also accepts the legacy `dev_…`",
-                "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
-              },
-              "online": {
-                "type": "boolean",
-                "const": false
-              }
+            "propertyNames": {
+              "type": "string"
             },
-            "required": [
-              "deviceId",
-              "online"
-            ]
+            "additionalProperties": {
+              "type": "number"
+            }
           }
+        },
+        "required": [
+          "deviceId",
+          "online"
         ],
-        "description": "A dashboard device's current state, sent when it reports and when it goes offline."
+        "description": "A dashboard device's current state, sent when it reports and when it goes offline. An offline device's event carries only `deviceId` and `online`."
       },
       "SharedAutomationRunChange": {
         "type": "object",

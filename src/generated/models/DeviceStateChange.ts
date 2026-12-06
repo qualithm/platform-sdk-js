@@ -13,23 +13,8 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime.js';
-import type { DeviceStateChangeAnyOf } from './DeviceStateChangeAnyOf.js';
-import {
-    DeviceStateChangeAnyOfFromJSON,
-    DeviceStateChangeAnyOfFromJSONTyped,
-    DeviceStateChangeAnyOfToJSON,
-    DeviceStateChangeAnyOfToJSONTyped,
-} from './DeviceStateChangeAnyOf.js';
-import type { DeviceStateChangeAnyOf1 } from './DeviceStateChangeAnyOf1.js';
-import {
-    DeviceStateChangeAnyOf1FromJSON,
-    DeviceStateChangeAnyOf1FromJSONTyped,
-    DeviceStateChangeAnyOf1ToJSON,
-    DeviceStateChangeAnyOf1ToJSONTyped,
-} from './DeviceStateChangeAnyOf1.js';
-
 /**
- * A device's current state, sent when it reports and when it goes offline.
+ * A device's current state, sent when it reports and when it goes offline. An offline device's event carries only `deviceId` and `online`.
  * @export
  * @interface DeviceStateChange
  */
@@ -39,44 +24,29 @@ export interface DeviceStateChange {
      */
     deviceId: string;
     /**
-     * A scope ID: `scp_<zone>_…`; also accepts the legacy `spc_…`
+     * Whether the device is online. When false, the event carries only `deviceId`
      */
-    scopeId: string;
+    online: boolean;
     /**
-     * 
+     * The device's scope. Present while `online` is true
      */
-    online: DeviceStateChangeOnlineEnum;
+    scopeId?: string;
     /**
-     * When the device was last seen
+     * When the device was last seen. Present while `online` is true
      */
-    lastSeenAt: Date;
+    lastSeenAt?: Date;
     /**
-     * Newest value per metric
+     * Newest value per metric. Present while `online` is true
      */
-    metrics: { [key: string]: number; };
+    metrics?: { [key: string]: number; };
 }
-
-
-/**
- * @export
- */
-export const DeviceStateChangeOnlineEnum = {
-    false: false,
-} as const;
-export type DeviceStateChangeOnlineEnum = typeof DeviceStateChangeOnlineEnum[keyof typeof DeviceStateChangeOnlineEnum];
-
 
 /**
  * Check if a given object implements the DeviceStateChange interface.
  */
 export function instanceOfDeviceStateChange(value: object): value is DeviceStateChange {
     if (!('deviceId' in value) || value['deviceId'] === undefined) return false;
-    if (!('scopeId' in value) || value['scopeId'] === undefined) return false;
     if (!('online' in value) || value['online'] === undefined) return false;
-    
-    if (value['online'] !== false) return false;
-    if (!('lastSeenAt' in value) || value['lastSeenAt'] === undefined) return false;
-    if (!('metrics' in value) || value['metrics'] === undefined) return false;
     return true;
 }
 
@@ -91,10 +61,10 @@ export function DeviceStateChangeFromJSONTyped(json: any, ignoreDiscriminator: b
     return {
         
         'deviceId': json['deviceId'],
-        'scopeId': json['scopeId'],
         'online': json['online'],
-        'lastSeenAt': (json['lastSeenAt'] == null ? json['lastSeenAt'] : parseDateTime(json['lastSeenAt'])),
-        'metrics': json['metrics'],
+        'scopeId': json['scopeId'] == null ? undefined : json['scopeId'],
+        'lastSeenAt': json['lastSeenAt'] == null ? undefined : (parseDateTime(json['lastSeenAt'])),
+        'metrics': json['metrics'] == null ? undefined : json['metrics'],
     };
 }
 
@@ -110,8 +80,8 @@ export function DeviceStateChangeToJSONTyped(value?: DeviceStateChange | null, i
     return {
         
         'deviceId': value['deviceId'],
-        'scopeId': value['scopeId'],
         'online': value['online'],
+        'scopeId': value['scopeId'],
         'lastSeenAt': value['lastSeenAt'] == null ? value['lastSeenAt'] : serializeDateTime(value['lastSeenAt']),
         'metrics': value['metrics'],
     };
