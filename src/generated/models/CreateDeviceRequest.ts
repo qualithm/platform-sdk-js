@@ -14,15 +14,23 @@
 
 import { mapValues } from '../runtime.js';
 /**
- * The scope to create it in
+ * The device to create
  * @export
  * @interface CreateDeviceRequest
  */
 export interface CreateDeviceRequest {
     /**
-     * A scope ID: `scp_<zone>_…`; also accepts the legacy `spc_…`
+     * The scope to create it in
      */
     scopeId: string;
+    /**
+     * Unique among the scope's live devices; an empty name is refused. Defaults to `Device <id suffix>`
+     */
+    name?: string;
+    /**
+     * At most 32, each 1 to 64 characters after trimming. Stored lowercased
+     */
+    tags?: Array<string>;
 }
 
 /**
@@ -44,6 +52,8 @@ export function CreateDeviceRequestFromJSONTyped(json: any, ignoreDiscriminator:
     return {
         
         'scopeId': json['scopeId'],
+        'name': json['name'] == null ? undefined : json['name'],
+        'tags': json['tags'] == null ? undefined : json['tags'],
     };
 }
 
@@ -59,6 +69,8 @@ export function CreateDeviceRequestToJSONTyped(value?: CreateDeviceRequest | nul
     return {
         
         'scopeId': value['scopeId'],
+        'name': value['name'],
+        'tags': value['tags'],
     };
 }
 

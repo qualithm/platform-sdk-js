@@ -16420,14 +16420,25 @@
           "scopeId": {
             "type": "string",
             "pattern": "^(?:scp_(?:defraa|sgsina|usnyca)_|scp_|spc_)[0-9A-HJKMNP-TV-Z]{26}$",
-            "description": "A scope ID: `scp_<zone>_…`; also accepts the legacy `spc_…`",
+            "description": "The scope to create it in",
             "example": "scp_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+          },
+          "name": {
+            "description": "Unique among the scope's live devices; an empty name is refused. Defaults to `Device <id suffix>`",
+            "type": "string"
+          },
+          "tags": {
+            "description": "At most 32, each 1 to 64 characters after trimming. Stored lowercased",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "scopeId"
         ],
-        "description": "The scope to create it in"
+        "description": "The device to create"
       },
       "CreateDeviceCommandResponse": {
         "type": "object",
