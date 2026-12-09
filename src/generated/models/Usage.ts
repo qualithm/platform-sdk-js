@@ -55,6 +55,13 @@ import {
     BillingSummaryLimitsToJSON,
     BillingSummaryLimitsToJSONTyped,
 } from './BillingSummaryLimits.js';
+import type { BillingSummaryTrial } from './BillingSummaryTrial.js';
+import {
+    BillingSummaryTrialFromJSON,
+    BillingSummaryTrialFromJSONTyped,
+    BillingSummaryTrialToJSON,
+    BillingSummaryTrialToJSONTyped,
+} from './BillingSummaryTrial.js';
 
 /**
  * The team's device and scope counts, and its plan limits and usage this month.
@@ -82,6 +89,10 @@ export interface Usage {
      * 
      */
     limitGrace: BillingSummaryLimitGrace | null;
+    /**
+     * 
+     */
+    trial: BillingSummaryTrial | null;
     /**
      * 
      */
@@ -126,6 +137,7 @@ export function instanceOfUsage(value: object): value is Usage {
     if (!('tier' in value) || value['tier'] === undefined) return false;
     if (!('month' in value) || value['month'] === undefined) return false;
     if (!('limitGrace' in value) || value['limitGrace'] === undefined) return false;
+    if (!('trial' in value) || value['trial'] === undefined) return false;
     if (!('limits' in value) || value['limits'] === undefined) return false;
     if (!('usage' in value) || value['usage'] === undefined) return false;
     if (!('overage' in value) || value['overage'] === undefined) return false;
@@ -149,6 +161,7 @@ export function UsageFromJSONTyped(json: any, ignoreDiscriminator: boolean): Usa
         'tier': json['tier'],
         'month': json['month'],
         'limitGrace': BillingSummaryLimitGraceFromJSON(json['limitGrace']),
+        'trial': BillingSummaryTrialFromJSON(json['trial']),
         'limits': BillingSummaryLimitsFromJSON(json['limits']),
         'usage': BillingSummaryUsageFromJSON(json['usage']),
         'overage': BillingSummaryOverageFromJSON(json['overage']),
@@ -173,6 +186,7 @@ export function UsageToJSONTyped(value?: Usage | null, ignoreDiscriminator: bool
         'tier': value['tier'],
         'month': value['month'],
         'limitGrace': BillingSummaryLimitGraceToJSON(value['limitGrace']),
+        'trial': BillingSummaryTrialToJSON(value['trial']),
         'limits': BillingSummaryLimitsToJSON(value['limits']),
         'usage': BillingSummaryUsageToJSON(value['usage']),
         'overage': BillingSummaryOverageToJSON(value['overage']),

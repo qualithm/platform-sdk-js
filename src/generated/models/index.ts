@@ -45,6 +45,7 @@ export * from './BillingSummaryLimits.js';
 export * from './BillingSummaryOverage.js';
 export * from './BillingSummaryOverageReported.js';
 export * from './BillingSummarySlaCredit.js';
+export * from './BillingSummaryTrial.js';
 export * from './BillingSummaryUpcomingInvoice.js';
 export * from './BillingSummaryUpcomingInvoiceLinesInner.js';
 export * from './BillingSummaryUsage.js';

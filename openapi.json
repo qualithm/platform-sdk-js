@@ -13951,6 +13951,28 @@
             ],
             "description": "Set while a downgrade's grace period keeps more history than the current plan does. After `endsAt`, history the current plan doesn't keep is deleted"
           },
+          "trial": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "endsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the trial ends",
+                    "example": "2026-10-26T09:30:00.000Z"
+                  }
+                },
+                "required": [
+                  "endsAt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set while a new team on Free has the paid dashboard features (sharing, embedding and branding) on trial. After `endsAt` the team keeps Free's features: nothing is deleted, and what needs a paid feature is locked until the team moves to a plan that includes it. Retention and limits stay Free's throughout"
+          },
           "limits": {
             "type": "object",
             "properties": {
@@ -14203,6 +14225,7 @@
           "tier",
           "month",
           "limitGrace",
+          "trial",
           "limits",
           "usage",
           "overage",
@@ -14417,6 +14440,28 @@
             ],
             "description": "Set while a downgrade's grace period keeps more history than the current plan does. After `endsAt`, history the current plan doesn't keep is deleted"
           },
+          "trial": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "endsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the trial ends",
+                    "example": "2026-10-26T09:30:00.000Z"
+                  }
+                },
+                "required": [
+                  "endsAt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set while a new team on Free has the paid dashboard features (sharing, embedding and branding) on trial. After `endsAt` the team keeps Free's features: nothing is deleted, and what needs a paid feature is locked until the team moves to a plan that includes it. Retention and limits stay Free's throughout"
+          },
           "limits": {
             "type": "object",
             "properties": {
@@ -14559,6 +14604,7 @@
           "tier",
           "month",
           "limitGrace",
+          "trial",
           "limits",
           "usage",
           "overage",
