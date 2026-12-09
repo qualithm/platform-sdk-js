@@ -123,7 +123,7 @@ export class TeamsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Every device credential of the team is revoked, and its devices\' live sessions end.
+     * Every device credential of the team is revoked, and its devices\' live sessions end. A paid plan\'s subscription ends at once, with no refund for the period already paid; when billing can\'t end it, the team is not deleted and the call fails with `failed_dependency` (424), so it can be retried.
      * Delete the team with its scopes, devices and memberships
      */
     async deleteTeamRaw(requestParameters: DeleteTeamRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -134,7 +134,7 @@ export class TeamsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Every device credential of the team is revoked, and its devices\' live sessions end.
+     * Every device credential of the team is revoked, and its devices\' live sessions end. A paid plan\'s subscription ends at once, with no refund for the period already paid; when billing can\'t end it, the team is not deleted and the call fails with `failed_dependency` (424), so it can be retried.
      * Delete the team with its scopes, devices and memberships
      */
     async deleteTeam(requestParameters: DeleteTeamRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {

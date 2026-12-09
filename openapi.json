@@ -2869,7 +2869,7 @@
         "operationId": "deleteTeam",
         "x-qualithm-audience": "management",
         "summary": "Delete the team with its scopes, devices and memberships",
-        "description": "Every device credential of the team is revoked, and its devices' live sessions end.",
+        "description": "Every device credential of the team is revoked, and its devices' live sessions end. A paid plan's subscription ends at once, with no refund for the period already paid; when billing can't end it, the team is not deleted and the call fails with `failed_dependency` (424), so it can be retried.",
         "tags": [
           "Teams"
         ],
@@ -2942,6 +2942,9 @@
           },
           "412": {
             "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "424": {
+            "$ref": "#/components/responses/FailedDependency"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
@@ -16891,6 +16894,16 @@
       },
       "UnsupportedMediaType": {
         "description": "The body is not `application/json`.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "FailedDependency": {
+        "description": "An upstream the request depends on failed.",
         "content": {
           "application/json": {
             "schema": {
