@@ -123,6 +123,7 @@ export class TeamsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Every device credential of the team is revoked, and its devices\' live sessions end.
      * Delete the team with its scopes, devices and memberships
      */
     async deleteTeamRaw(requestParameters: DeleteTeamRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -133,6 +134,7 @@ export class TeamsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Every device credential of the team is revoked, and its devices\' live sessions end.
      * Delete the team with its scopes, devices and memberships
      */
     async deleteTeam(requestParameters: DeleteTeamRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {

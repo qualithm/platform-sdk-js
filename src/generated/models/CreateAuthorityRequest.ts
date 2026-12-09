@@ -24,13 +24,9 @@ export interface CreateAuthorityRequest {
      */
     name: string;
     /**
-     * `platform` generates a managed CA; `byo` registers the team's own
+     * `platform`: Qualithm generates the CA and holds its key
      */
     kind: CreateAuthorityRequestKindEnum;
-    /**
-     * The CA certificate, required for `byo`
-     */
-    certificatePem?: string;
 }
 
 
@@ -39,7 +35,6 @@ export interface CreateAuthorityRequest {
  */
 export const CreateAuthorityRequestKindEnum = {
     platform: 'platform',
-    byo: 'byo',
 } as const;
 export type CreateAuthorityRequestKindEnum = typeof CreateAuthorityRequestKindEnum[keyof typeof CreateAuthorityRequestKindEnum];
 
@@ -50,6 +45,8 @@ export type CreateAuthorityRequestKindEnum = typeof CreateAuthorityRequestKindEn
 export function instanceOfCreateAuthorityRequest(value: object): value is CreateAuthorityRequest {
     if (!('name' in value) || value['name'] === undefined) return false;
     if (!('kind' in value) || value['kind'] === undefined) return false;
+    if (value['kind'] !== 'platform') return false;
+    
     return true;
 }
 
@@ -65,7 +62,6 @@ export function CreateAuthorityRequestFromJSONTyped(json: any, ignoreDiscriminat
         
         'name': json['name'],
         'kind': json['kind'],
-        'certificatePem': json['certificatePem'] == null ? undefined : json['certificatePem'],
     };
 }
 
@@ -82,7 +78,6 @@ export function CreateAuthorityRequestToJSONTyped(value?: CreateAuthorityRequest
         
         'name': value['name'],
         'kind': value['kind'],
-        'certificatePem': value['certificatePem'],
     };
 }
 
