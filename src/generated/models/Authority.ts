@@ -14,7 +14,7 @@
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime.js';
 /**
- * A certificate authority device certificates chain to: platform-managed or brought by the team.
+ * A certificate authority device certificates chain to.
  * @export
  * @interface Authority
  */
@@ -32,7 +32,7 @@ export interface Authority {
      */
     name: string;
     /**
-     * 
+     * `byo` is withdrawn: no new one can be created, but one stored before then is still listed
      */
     kind: AuthorityKindEnum;
     /**
@@ -44,9 +44,13 @@ export interface Authority {
      */
     fingerprint: string | null;
     /**
-     * 
+     * `revoked`: the authority no longer issues or authenticates. It stays listed only while `revocationPending` is true.
      */
     status: AuthorityStatusEnum;
+    /**
+     * Whether a zone has yet to confirm the credentials this revoked authority issued are revoked. The platform retries until every zone does, then the authority leaves the list.
+     */
+    revocationPending: boolean;
     /**
      * UTC time, RFC 3339
      */
@@ -88,6 +92,7 @@ export function instanceOfAuthority(value: object): value is Authority {
     if (!('certificatePem' in value) || value['certificatePem'] === undefined) return false;
     if (!('fingerprint' in value) || value['fingerprint'] === undefined) return false;
     if (!('status' in value) || value['status'] === undefined) return false;
+    if (!('revocationPending' in value) || value['revocationPending'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
     return true;
@@ -110,6 +115,7 @@ export function AuthorityFromJSONTyped(json: any, ignoreDiscriminator: boolean):
         'certificatePem': json['certificatePem'],
         'fingerprint': json['fingerprint'],
         'status': json['status'],
+        'revocationPending': json['revocationPending'],
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
         'updatedAt': (json['updatedAt'] == null ? json['updatedAt'] : parseDateTime(json['updatedAt'])),
     };
@@ -133,6 +139,7 @@ export function AuthorityToJSONTyped(value?: Authority | null, ignoreDiscriminat
         'certificatePem': value['certificatePem'],
         'fingerprint': value['fingerprint'],
         'status': value['status'],
+        'revocationPending': value['revocationPending'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'updatedAt': value['updatedAt'] == null ? value['updatedAt'] : serializeDateTime(value['updatedAt']),
     };
