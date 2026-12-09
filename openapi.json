@@ -102,6 +102,7 @@
         "operationId": "deleteAuthority",
         "x-qualithm-audience": "management",
         "summary": "Revoke a certificate authority and every credential it issued",
+        "description": "The authority stops issuing and authenticating at once, and live sessions on its credentials end within minutes. Where a zone can't confirm its credentials are revoked yet, the platform retries until it does: until then the authority stays in `listAuthorities` with status `revoked`, and leaves it once every zone has.",
         "tags": [
           "Authorities"
         ],
@@ -2868,6 +2869,7 @@
         "operationId": "deleteTeam",
         "x-qualithm-audience": "management",
         "summary": "Delete the team with its scopes, devices and memberships",
+        "description": "Every device credential of the team is revoked, and its devices' live sessions end.",
         "tags": [
           "Teams"
         ],
@@ -10028,7 +10030,8 @@
           "share_needs_plan",
           "share_not_found",
           "share_streams_limited",
-          "zone_timeout"
+          "zone_timeout",
+          "authority_kind_withdrawn"
         ],
         "description": "A stable machine code. Branch on it, never on `message`; decode an unknown value to a fallback."
       },
@@ -10992,7 +10995,8 @@
             "enum": [
               "platform",
               "byo"
-            ]
+            ],
+            "description": "`byo` is withdrawn: no new one can be created, but one stored before then is still listed"
           },
           "certificatePem": {
             "anyOf": [
@@ -11020,7 +11024,12 @@
             "enum": [
               "active",
               "revoked"
-            ]
+            ],
+            "description": "`revoked`: the authority no longer issues or authenticates. It stays listed only while `revocationPending` is true."
+          },
+          "revocationPending": {
+            "type": "boolean",
+            "description": "Whether a zone has yet to confirm the credentials this revoked authority issued are revoked. The platform retries until every zone does, then the authority leaves the list."
           },
           "createdAt": {
             "type": "string",
@@ -11043,10 +11052,11 @@
           "certificatePem",
           "fingerprint",
           "status",
+          "revocationPending",
           "createdAt",
           "updatedAt"
         ],
-        "description": "A certificate authority device certificates chain to: platform-managed or brought by the team."
+        "description": "A certificate authority device certificates chain to."
       },
       "AuthorityPage": {
         "type": "object",
@@ -15995,14 +16005,9 @@
           "kind": {
             "type": "string",
             "enum": [
-              "platform",
-              "byo"
+              "platform"
             ],
-            "description": "`platform` generates a managed CA; `byo` registers the team's own"
-          },
-          "certificatePem": {
-            "description": "The CA certificate, required for `byo`",
-            "type": "string"
+            "description": "`platform`: Qualithm generates the CA and holds its key"
           }
         },
         "required": [

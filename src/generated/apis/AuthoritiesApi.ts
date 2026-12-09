@@ -191,6 +191,7 @@ export class AuthoritiesApi extends runtime.BaseAPI {
     }
 
     /**
+     * The authority stops issuing and authenticating at once, and live sessions on its credentials end within minutes. Where a zone can\'t confirm its credentials are revoked yet, the platform retries until it does: until then the authority stays in `listAuthorities` with status `revoked`, and leaves it once every zone has.
      * Revoke a certificate authority and every credential it issued
      */
     async deleteAuthorityRaw(requestParameters: DeleteAuthorityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -201,6 +202,7 @@ export class AuthoritiesApi extends runtime.BaseAPI {
     }
 
     /**
+     * The authority stops issuing and authenticating at once, and live sessions on its credentials end within minutes. Where a zone can\'t confirm its credentials are revoked yet, the platform retries until it does: until then the authority stays in `listAuthorities` with status `revoked`, and leaves it once every zone has.
      * Revoke a certificate authority and every credential it issued
      */
     async deleteAuthority(requestParameters: DeleteAuthorityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
