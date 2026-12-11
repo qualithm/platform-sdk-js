@@ -11381,11 +11381,23 @@
           },
           "config": {
             "type": "object",
+            "properties": {
+              "secret": {
+                "writeOnly": true,
+                "description": "An outbound-webhook step's signing secret. Write-only: never returned on a read. An update that leaves it out keeps the stored one for the same `url`",
+                "type": "string"
+              },
+              "hasSecret": {
+                "readOnly": true,
+                "description": "On a read of an outbound-webhook step: whether a signing secret is stored",
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": {},
             "propertyNames": {
               "type": "string"
             },
-            "additionalProperties": {},
-            "description": "The trigger or step's own settings, shaped by its type"
+            "description": "The step's own settings, shaped by its type"
           }
         },
         "required": [
