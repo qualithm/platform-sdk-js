@@ -15,6 +15,7 @@ export * from './Authority.js';
 export * from './AuthorityPage.js';
 export * from './Automation.js';
 export * from './AutomationActionStep.js';
+export * from './AutomationActionStepConfig.js';
 export * from './AutomationConditionStep.js';
 export * from './AutomationPage.js';
 export * from './AutomationPayload.js';

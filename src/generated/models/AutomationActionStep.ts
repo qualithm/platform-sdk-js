@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { AutomationActionStepConfig } from './AutomationActionStepConfig.js';
+import {
+    AutomationActionStepConfigFromJSON,
+    AutomationActionStepConfigFromJSONTyped,
+    AutomationActionStepConfigToJSON,
+    AutomationActionStepConfigToJSONTyped,
+} from './AutomationActionStepConfig.js';
+
 /**
  * A chain step that does something.
  * @export
@@ -28,9 +36,9 @@ export interface AutomationActionStep {
      */
     type: AutomationActionStepTypeEnum;
     /**
-     * The trigger or step's own settings, shaped by its type
+     * 
      */
-    config: { [key: string]: any | null; };
+    config: AutomationActionStepConfig;
 }
 
 
@@ -77,7 +85,7 @@ export function AutomationActionStepFromJSONTyped(json: any, ignoreDiscriminator
         
         'kind': json['kind'],
         'type': json['type'],
-        'config': json['config'],
+        'config': AutomationActionStepConfigFromJSON(json['config']),
     };
 }
 
@@ -94,7 +102,7 @@ export function AutomationActionStepToJSONTyped(value?: AutomationActionStep | n
         
         'kind': value['kind'],
         'type': value['type'],
-        'config': value['config'],
+        'config': AutomationActionStepConfigToJSON(value['config']),
     };
 }
 
