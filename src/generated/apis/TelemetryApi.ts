@@ -48,15 +48,15 @@ export interface ListTelemetryRequest {
     /**
      * Bucket width in whole seconds, from 1 to 31536000 (one year). Default 60.
      */
-    bucket?: string;
+    bucket?: number;
     /**
      * Bucket aggregate: avg, min, max, sum, count, last, delta or rate. Default avg.
      */
-    agg?: string;
+    agg?: ListTelemetryAggEnum;
     /**
-     * `locf` carries the last observation forward across empty buckets
+     * `locf` carries the last observation forward across empty buckets. Omit it to leave them empty.
      */
-    fill?: string;
+    fill?: ListTelemetryFillEnum;
     /**
      * Items per page, 1 to 100. Default 50.
      */
@@ -189,3 +189,25 @@ export class TelemetryApi extends runtime.BaseAPI {
     }
 
 }
+
+/**
+ * @export
+ */
+export const ListTelemetryAggEnum = {
+    avg: 'avg',
+    min: 'min',
+    max: 'max',
+    sum: 'sum',
+    count: 'count',
+    last: 'last',
+    delta: 'delta',
+    rate: 'rate',
+} as const;
+export type ListTelemetryAggEnum = typeof ListTelemetryAggEnum[keyof typeof ListTelemetryAggEnum];
+/**
+ * @export
+ */
+export const ListTelemetryFillEnum = {
+    locf: 'locf',
+} as const;
+export type ListTelemetryFillEnum = typeof ListTelemetryFillEnum[keyof typeof ListTelemetryFillEnum];
