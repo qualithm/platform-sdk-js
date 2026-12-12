@@ -2285,7 +2285,7 @@
         "operationId": "deleteTeamInvite",
         "x-qualithm-audience": "management",
         "summary": "Withdraw a pending invite",
-        "description": "Its link stops working at once.",
+        "description": "Its link stops working at once. Only an owner can withdraw an owner invite.",
         "tags": [
           "Invites"
         ],
@@ -9873,7 +9873,7 @@
         "operationId": "resendTeamInvite",
         "x-qualithm-audience": "management",
         "summary": "Mail a pending invite again",
-        "description": "Issues a new link, which expires 7 days from now; the old link stops working. An expired invite can be resent until it is cleared.",
+        "description": "Issues a new link, which expires 7 days from now; the old link stops working. An expired invite can be resent until it is cleared. Only an owner can resend an owner invite.",
         "tags": [
           "Invites"
         ],
