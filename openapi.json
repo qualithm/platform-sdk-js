@@ -10034,7 +10034,8 @@
           "share_not_found",
           "share_streams_limited",
           "zone_timeout",
-          "authority_kind_withdrawn"
+          "authority_kind_withdrawn",
+          "api_token_limit"
         ],
         "description": "A stable machine code. Branch on it, never on `message`; decode an unknown value to a fallback."
       },
