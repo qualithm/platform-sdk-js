@@ -1026,6 +1026,7 @@ export class AutomationsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Runs the automation the bearer secret belongs to. A JSON object body is passed to the run as `context.body` and nothing else: it cannot pick the device a command step targets, so a command step under a webhook trigger names its device, and it never sets the device a notification names or the metrics a condition reads.
      * Trigger a webhook automation
      */
     async triggerAutomationRaw(requestParameters: TriggerAutomationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<TriggerAutomationResponse>> {
@@ -1036,6 +1037,7 @@ export class AutomationsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Runs the automation the bearer secret belongs to. A JSON object body is passed to the run as `context.body` and nothing else: it cannot pick the device a command step targets, so a command step under a webhook trigger names its device, and it never sets the device a notification names or the metrics a condition reads.
      * Trigger a webhook automation
      */
     async triggerAutomation(requestParameters: TriggerAutomationRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<TriggerAutomationResponse> {
