@@ -5412,6 +5412,7 @@
         "operationId": "createDevice",
         "x-qualithm-audience": "management",
         "summary": "Create a device in a scope",
+        "description": "`409` with `device_limit` when the team already holds its plan's most live devices (1,000 on Free, 100,000 on a paid plan), or `name_taken` when another live device in the scope has the name.",
         "tags": [
           "Devices"
         ],
@@ -10058,7 +10059,8 @@
           "authority_kind_withdrawn",
           "api_token_limit",
           "enrollment_limit",
-          "team_limit"
+          "team_limit",
+          "device_limit"
         ],
         "description": "A stable machine code. Branch on it, never on `message`; decode an unknown value to a fallback."
       },

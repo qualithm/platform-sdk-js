@@ -202,6 +202,7 @@ export class DevicesApi extends runtime.BaseAPI {
     }
 
     /**
+     * `409` with `device_limit` when the team already holds its plan\'s most live devices (1,000 on Free, 100,000 on a paid plan), or `name_taken` when another live device in the scope has the name.
      * Create a device in a scope
      */
     async createDeviceRaw(requestParameters: CreateDeviceOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateDeviceResponse>> {
@@ -212,6 +213,7 @@ export class DevicesApi extends runtime.BaseAPI {
     }
 
     /**
+     * `409` with `device_limit` when the team already holds its plan\'s most live devices (1,000 on Free, 100,000 on a paid plan), or `name_taken` when another live device in the scope has the name.
      * Create a device in a scope
      */
     async createDevice(requestParameters: CreateDeviceOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateDeviceResponse> {
