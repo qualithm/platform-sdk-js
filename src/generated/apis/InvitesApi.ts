@@ -307,7 +307,7 @@ export class InvitesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Its link stops working at once.
+     * Its link stops working at once. Only an owner can withdraw an owner invite.
      * Withdraw a pending invite
      */
     async deleteTeamInviteRaw(requestParameters: DeleteTeamInviteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -318,7 +318,7 @@ export class InvitesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Its link stops working at once.
+     * Its link stops working at once. Only an owner can withdraw an owner invite.
      * Withdraw a pending invite
      */
     async deleteTeamInvite(requestParameters: DeleteTeamInviteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -493,7 +493,7 @@ export class InvitesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Issues a new link, which expires 7 days from now; the old link stops working. An expired invite can be resent until it is cleared.
+     * Issues a new link, which expires 7 days from now; the old link stops working. An expired invite can be resent until it is cleared. Only an owner can resend an owner invite.
      * Mail a pending invite again
      */
     async resendTeamInviteRaw(requestParameters: ResendTeamInviteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ResendTeamInviteResponse>> {
@@ -504,7 +504,7 @@ export class InvitesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Issues a new link, which expires 7 days from now; the old link stops working. An expired invite can be resent until it is cleared.
+     * Issues a new link, which expires 7 days from now; the old link stops working. An expired invite can be resent until it is cleared. Only an owner can resend an owner invite.
      * Mail a pending invite again
      */
     async resendTeamInvite(requestParameters: ResendTeamInviteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ResendTeamInviteResponse> {
