@@ -140,9 +140,9 @@ export interface RotateDeviceCredentialOperationRequest {
      */
     credentialId: string;
     /**
-     * `true` revokes the old credential now; otherwise it stays active until it expires
+     * `true` revokes the old credential now; `false`, the default, keeps it active until it expires
      */
-    revoke?: string;
+    revoke?: RotateDeviceCredentialOperationRevokeEnum;
     /**
      * A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.
      */
@@ -521,3 +521,12 @@ export class CredentialsApi extends runtime.BaseAPI {
     }
 
 }
+
+/**
+ * @export
+ */
+export const RotateDeviceCredentialOperationRevokeEnum = {
+    true: 'true',
+    false: 'false',
+} as const;
+export type RotateDeviceCredentialOperationRevokeEnum = typeof RotateDeviceCredentialOperationRevokeEnum[keyof typeof RotateDeviceCredentialOperationRevokeEnum];

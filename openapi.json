@@ -8229,7 +8229,9 @@
             "required": false,
             "description": "Bucket width in whole seconds, from 1 to 31536000 (one year). Default 60.",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 31536000
             }
           },
           {
@@ -8238,16 +8240,29 @@
             "required": false,
             "description": "Bucket aggregate: avg, min, max, sum, count, last, delta or rate. Default avg.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "avg",
+                "min",
+                "max",
+                "sum",
+                "count",
+                "last",
+                "delta",
+                "rate"
+              ]
             }
           },
           {
             "name": "fill",
             "in": "query",
             "required": false,
-            "description": "`locf` carries the last observation forward across empty buckets",
+            "description": "`locf` carries the last observation forward across empty buckets. Omit it to leave them empty.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "locf"
+              ]
             }
           },
           {
@@ -9346,9 +9361,13 @@
             "name": "revoke",
             "in": "query",
             "required": false,
-            "description": "`true` revokes the old credential now; otherwise it stays active until it expires",
+            "description": "`true` revokes the old credential now; `false`, the default, keeps it active until it expires",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
             }
           },
           {
@@ -10038,7 +10057,8 @@
           "zone_timeout",
           "authority_kind_withdrawn",
           "api_token_limit",
-          "enrollment_limit"
+          "enrollment_limit",
+          "team_limit"
         ],
         "description": "A stable machine code. Branch on it, never on `message`; decode an unknown value to a fallback."
       },
@@ -13671,7 +13691,7 @@
           "events",
           "productNewsPromotions"
         ],
-        "description": "Which marketing emails the account receives. A preference never set reads as `true`."
+        "description": "Which marketing emails the account receives. Each is off until the account turns it on; a preference never set reads as `false`."
       },
       "RoleAssignment": {
         "type": "object",
