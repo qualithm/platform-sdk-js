@@ -2576,7 +2576,7 @@
         "operationId": "deleteTeamMember",
         "x-qualithm-audience": "management",
         "summary": "Remove a member from the team",
-        "description": "A viewer can remove only themselves; a manager only viewers and themselves.",
+        "description": "A viewer can remove only themselves; a manager only viewers and themselves. An API token or OAuth access token with a role ceiling acts at the lower of that ceiling and the member's role, and at viewer it cannot remove any member, its own included: leave the team from the app instead.",
         "tags": [
           "Members"
         ],
@@ -8941,6 +8941,7 @@
         "operationId": "triggerAutomation",
         "x-qualithm-audience": "management",
         "summary": "Trigger a webhook automation",
+        "description": "Runs the automation the bearer secret belongs to. A JSON object body is passed to the run as `context.body` and nothing else: it cannot pick the device a command step targets, so a command step under a webhook trigger names its device, and it never sets the device a notification names or the metrics a condition reads.",
         "tags": [
           "Automations"
         ],
@@ -16316,7 +16317,7 @@
         ]
       },
       "TriggerAutomationRequest": {
-        "description": "Optional context for the chain: a JSON object. Any other body, or none, is ignored."
+        "description": "Optional context for the chain: a JSON object, passed to the run as `context.body`. It never picks the device a command targets, the device a notification names, or the metrics a condition reads. Any other body, or none, is ignored."
       },
       "CreateAutomationTriggerSecretResponse": {
         "type": "object",
