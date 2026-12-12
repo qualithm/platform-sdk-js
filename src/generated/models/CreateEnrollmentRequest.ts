@@ -28,7 +28,7 @@ export interface CreateEnrollmentRequest {
      */
     label?: string;
     /**
-     * How long the code can be claimed. Default 1440 (24 hours).
+     * How long the code can be claimed. Default 1440 (24 hours), at most 43200 (30 days).
      */
     expiresInMinutes?: number;
 }

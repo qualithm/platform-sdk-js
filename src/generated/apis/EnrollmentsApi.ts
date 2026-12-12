@@ -130,6 +130,7 @@ export class EnrollmentsApi extends runtime.BaseAPI {
     }
 
     /**
+     * `409` with `enrollment_limit` when the team already holds 1000 pending, unexpired claim codes in the scope\'s zone.
      * Create a claim code that lets a device add itself to a scope
      */
     async createEnrollmentRaw(requestParameters: CreateEnrollmentOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateEnrollmentResponse>> {
@@ -140,6 +141,7 @@ export class EnrollmentsApi extends runtime.BaseAPI {
     }
 
     /**
+     * `409` with `enrollment_limit` when the team already holds 1000 pending, unexpired claim codes in the scope\'s zone.
      * Create a claim code that lets a device add itself to a scope
      */
     async createEnrollment(requestParameters: CreateEnrollmentOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateEnrollmentResponse> {
