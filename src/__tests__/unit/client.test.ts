@@ -81,6 +81,16 @@ describe("PlatformClient", () => {
     expect(calls[0]?.url).toBe("http://localhost:3000/healthz")
   })
 
+  it("strips every trailing slash from the base URL", async () => {
+    const { fetch, calls } = stubFetch(200, { status: "ok" })
+
+    await new PlatformClient({ token: "qm_tok_arg", baseUrl: "http://localhost:3000///", fetch })
+      .api(HealthApi)
+      .getHealthz()
+
+    expect(calls[0]?.url).toBe("http://localhost:3000/healthz")
+  })
+
   it("refuses to start without a token", () => {
     vi.stubEnv("QUALITHM_API_TOKEN", "")
     expect(() => new PlatformClient()).toThrow(PlatformError)
