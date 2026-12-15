@@ -21,6 +21,15 @@ function env(name: string): string | undefined {
   return value === "" ? undefined : value
 }
 
+// A loop, not /\/+$/, which backtracks quadratically on a long run of slashes.
+function trimTrailingSlashes(url: string): string {
+  let end = url.length
+  while (end > 0 && url[end - 1] === "/") {
+    end--
+  }
+  return url.slice(0, end)
+}
+
 /** Turns every error response and failed request into a `PlatformError`. */
 const raisePlatformErrors: Middleware = {
   async post({ response }) {
@@ -66,9 +75,8 @@ export class PlatformClient {
         0
       )
     }
-    const baseUrl = (config.baseUrl ?? env("QUALITHM_API_URL") ?? DEFAULT_BASE_URL).replace(
-      /\/+$/,
-      ""
+    const baseUrl = trimTrailingSlashes(
+      config.baseUrl ?? env("QUALITHM_API_URL") ?? DEFAULT_BASE_URL
     )
     this.configuration = new Configuration({
       basePath: baseUrl,
