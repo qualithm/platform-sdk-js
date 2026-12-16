@@ -10060,7 +10060,8 @@
           "api_token_limit",
           "enrollment_limit",
           "team_limit",
-          "device_limit"
+          "device_limit",
+          "route_not_found"
         ],
         "description": "A stable machine code. Branch on it, never on `message`; decode an unknown value to a fallback."
       },
