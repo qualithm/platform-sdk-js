@@ -1,6 +1,6 @@
 {
   "name": "@qualithm/platform",
-  "version": "7.2.0",
+  "version": "7.3.0",
   "description": "TypeScript client for the Qualithm Platform API, generated from its OpenAPI spec.",
   "private": false,
   "type": "module",
@@ -82,7 +82,7 @@
   },
   "overrides": {
     "@babel/core": "7.29.6",
-    "vite": "8.1.6",
+    "vite": "8.1.7",
     "markdown-it": "14.3.3",
     "linkify-it": "5.0.2",
     "minimatch": "11.0.10"

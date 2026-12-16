@@ -8154,7 +8154,7 @@
         "operationId": "listTelemetry",
         "x-qualithm-audience": "management",
         "summary": "Read a device metric as bucketed points",
-        "description": "By bucket start `ts`, ascending, within `from` and `to`. Every page reads the same range, so pass the same query with each cursor.",
+        "description": "By bucket start `ts`, ascending, within `from` and `to`. A `limit` of 5000 reads any accepted range aligned to its bucket in one page. A cursor resumes the same query, so pass the same one with it.",
         "tags": [
           "Telemetry"
         ],
@@ -8270,11 +8270,11 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Items per page, 1 to 100. Default 50.",
+            "description": "Items per page, 1 to 5000. Default 50.",
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 5000
             }
           },
           {

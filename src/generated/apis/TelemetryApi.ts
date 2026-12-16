@@ -58,7 +58,7 @@ export interface ListTelemetryRequest {
      */
     fill?: ListTelemetryFillEnum;
     /**
-     * Items per page, 1 to 100. Default 50.
+     * Items per page, 1 to 5000. Default 50.
      */
     limit?: number;
     /**
@@ -169,7 +169,7 @@ export class TelemetryApi extends runtime.BaseAPI {
     }
 
     /**
-     * By bucket start `ts`, ascending, within `from` and `to`. Every page reads the same range, so pass the same query with each cursor.
+     * By bucket start `ts`, ascending, within `from` and `to`. A `limit` of 5000 reads any accepted range aligned to its bucket in one page. A cursor resumes the same query, so pass the same one with it.
      * Read a device metric as bucketed points
      */
     async listTelemetryRaw(requestParameters: ListTelemetryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ListTelemetryResponse>> {
@@ -180,7 +180,7 @@ export class TelemetryApi extends runtime.BaseAPI {
     }
 
     /**
-     * By bucket start `ts`, ascending, within `from` and `to`. Every page reads the same range, so pass the same query with each cursor.
+     * By bucket start `ts`, ascending, within `from` and `to`. A `limit` of 5000 reads any accepted range aligned to its bucket in one page. A cursor resumes the same query, so pass the same one with it.
      * Read a device metric as bucketed points
      */
     async listTelemetry(requestParameters: ListTelemetryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ListTelemetryResponse> {
