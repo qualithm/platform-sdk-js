@@ -8190,7 +8190,7 @@
         "operationId": "listTelemetry",
         "x-qualithm-audience": "management",
         "summary": "Read a device metric as bucketed points",
-        "description": "By bucket start `ts`, ascending, within `from` and `to`. A `limit` of 5000 reads any accepted range aligned to its bucket in one page. A cursor resumes the same query, so pass the same one with it.",
+        "description": "By `bucketStartAt`, ascending, within `from` and `to`: the last 24 hours when you name neither. A `limit` of 5000 reads any accepted range aligned to its bucket in one page. A cursor resumes the same query, so pass the same one with it, `from` and `to` included.",
         "tags": [
           "Telemetry"
         ],
@@ -8241,8 +8241,8 @@
           {
             "name": "from",
             "in": "query",
-            "required": true,
-            "description": "Range start, RFC 3339, inclusive. Any time from 1970-01-01T00:00:00Z to 2200-01-01T00:00:00Z, both included.",
+            "required": false,
+            "description": "Range start, RFC 3339, inclusive. Default 24 hours before `to`. Any time from 1970-01-01T00:00:00Z to 2200-01-01T00:00:00Z, both included.",
             "schema": {
               "type": "string",
               "format": "date-time",
@@ -8252,8 +8252,8 @@
           {
             "name": "to",
             "in": "query",
-            "required": true,
-            "description": "Range end, RFC 3339, exclusive. Any time from 1970-01-01T00:00:00Z to 2200-01-01T00:00:00Z, both included.",
+            "required": false,
+            "description": "Range end, RFC 3339, exclusive. Default now. Any time from 1970-01-01T00:00:00Z to 2200-01-01T00:00:00Z, both included.",
             "schema": {
               "type": "string",
               "format": "date-time",
@@ -8261,11 +8261,23 @@
             }
           },
           {
-            "name": "bucket",
+            "name": "bucketSeconds",
             "in": "query",
             "required": false,
             "description": "Bucket width in whole seconds, from 1 to 31536000 (one year). Default 60.",
             "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 31536000
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "description": "Deprecated: use `bucketSeconds`, which this is the old name of.",
+            "schema": {
+              "deprecated": true,
               "type": "integer",
               "minimum": 1,
               "maximum": 31536000
@@ -14494,6 +14506,20 @@
             "description": "What the change adds to the next bill, before tax; a negative amount is a credit",
             "$ref": "#/components/schemas/Money"
           },
+          "nextPaymentAttemptAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "description": "UTC time, RFC 3339",
+                "example": "2026-10-26T09:30:00.000Z"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the next bill is charged, or null when none is due"
+          },
           "nextPaymentAttempt": {
             "anyOf": [
               {
@@ -14504,13 +14530,15 @@
                 "type": "null"
               }
             ],
-            "description": "When the next bill is charged, in Unix seconds"
+            "deprecated": true,
+            "description": "Deprecated: use `nextPaymentAttemptAt`. When the next bill is charged, in Unix seconds."
           }
         },
         "required": [
           "from",
           "to",
           "amountDue",
+          "nextPaymentAttemptAt",
           "nextPaymentAttempt"
         ],
         "description": "What a tier change would cost, before it is confirmed."
@@ -15020,9 +15048,16 @@
       "TelemetryPoint": {
         "type": "object",
         "properties": {
+          "bucketStartAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the bucket starts, RFC 3339 in UTC",
+            "example": "2026-10-26T09:30:00.000Z"
+          },
           "ts": {
             "type": "integer",
-            "description": "The bucket start, epoch milliseconds",
+            "deprecated": true,
+            "description": "Deprecated: use `bucketStartAt`. The bucket start, epoch milliseconds.",
             "format": "int64"
           },
           "value": {
@@ -15038,6 +15073,7 @@
           }
         },
         "required": [
+          "bucketStartAt",
           "ts",
           "value"
         ]
@@ -15939,7 +15975,8 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "2 to 64 characters. Starts with a letter, then letters, digits, spaces, and single `.`, `'` or `-` inside a word"
           },
           "enabled": {
             "description": "Whether its trigger fires",
@@ -16048,7 +16085,8 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "2 to 64 characters. Starts with a letter, then letters, digits, spaces, and single `.`, `'` or `-` inside a word"
           },
           "scopeId": {
             "description": "The scope it shows; null or absent for team-wide",
@@ -16085,7 +16123,7 @@
         "type": "object",
         "properties": {
           "name": {
-            "description": "Unique among the live devices of the scope it ends up in; an empty name is refused",
+            "description": "2 to 64 characters. Starts with a letter, then letters, digits, spaces, and single `.`, `'` or `-` inside a word. Unique among the live devices of the scope it ends up in",
             "type": "string"
           },
           "scopeId": {
@@ -16123,7 +16161,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "The new name"
+            "description": "The new name: 2 to 64 characters. Starts with a letter, then letters, digits, spaces, and single `.`, `'` or `-` inside a word"
           }
         },
         "required": [
@@ -16174,7 +16212,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "1 to 64 characters"
+            "description": "1 to 64 characters after trimming"
           },
           "kind": {
             "type": "string",
@@ -16204,7 +16242,8 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "2 to 64 characters. Starts with a letter, then letters, digits, spaces, and single `.`, `'` or `-` inside a word"
           },
           "scopeId": {
             "description": "The scope it applies to; null or absent for team-wide",
@@ -16454,8 +16493,8 @@
         "type": "object",
         "properties": {
           "label": {
-            "description": "Up to 64 characters",
-            "type": "string"
+            "type": "string",
+            "description": "Up to 64 characters after trimming"
           },
           "expiresAt": {
             "description": "A time in the future, within 30 days. Default 30 days from now.",
@@ -16484,8 +16523,8 @@
             "description": "The device's PEM certificate signing request"
           },
           "label": {
-            "description": "Up to 64 characters",
-            "type": "string"
+            "type": "string",
+            "description": "Up to 64 characters after trimming"
           },
           "expiresInDays": {
             "description": "Certificate lifetime in days, at most 30 for a development device. Default 30.",
@@ -16535,7 +16574,8 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "2 to 64 characters. Starts with a letter, then letters, digits, spaces, and single `.`, `'` or `-` inside a word"
           },
           "scopeId": {
             "description": "The scope it shows; null or absent for team-wide",
@@ -16603,7 +16643,7 @@
             "example": "scp_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
           },
           "name": {
-            "description": "Unique among the scope's live devices; an empty name is refused. Defaults to `Device <id suffix>`",
+            "description": "2 to 64 characters. Starts with a letter, then letters, digits, spaces, and single `.`, `'` or `-` inside a word. Unique among the scope's live devices. Defaults to `Device <id suffix>`",
             "type": "string"
           },
           "tags": {
@@ -16673,8 +16713,8 @@
             "example": "scp_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
           },
           "label": {
-            "description": "Up to 64 characters",
-            "type": "string"
+            "type": "string",
+            "description": "Up to 64 characters after trimming"
           },
           "expiresInMinutes": {
             "description": "How long the code can be claimed. Default 1440 (24 hours), at most 43200 (30 days).",

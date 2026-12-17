@@ -24,7 +24,7 @@ export interface CreateDeviceRequest {
      */
     scopeId: string;
     /**
-     * Unique among the scope's live devices; an empty name is refused. Defaults to `Device <id suffix>`
+     * 2 to 64 characters. Starts with a letter, then letters, digits, spaces, and single `.`, `'` or `-` inside a word. Unique among the scope's live devices. Defaults to `Device <id suffix>`
      */
     name?: string;
     /**

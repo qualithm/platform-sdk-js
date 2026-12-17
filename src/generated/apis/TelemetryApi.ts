@@ -38,15 +38,19 @@ export interface ListTelemetryRequest {
      */
     metric: string;
     /**
-     * Range start, RFC 3339, inclusive. Any time from 1970-01-01T00:00:00Z to 2200-01-01T00:00:00Z, both included.
+     * Range start, RFC 3339, inclusive. Default 24 hours before `to`. Any time from 1970-01-01T00:00:00Z to 2200-01-01T00:00:00Z, both included.
      */
-    from: Date;
+    from?: Date;
     /**
-     * Range end, RFC 3339, exclusive. Any time from 1970-01-01T00:00:00Z to 2200-01-01T00:00:00Z, both included.
+     * Range end, RFC 3339, exclusive. Default now. Any time from 1970-01-01T00:00:00Z to 2200-01-01T00:00:00Z, both included.
      */
-    to: Date;
+    to?: Date;
     /**
      * Bucket width in whole seconds, from 1 to 31536000 (one year). Default 60.
+     */
+    bucketSeconds?: number;
+    /**
+     * Deprecated: use `bucketSeconds`, which this is the old name of.
      */
     bucket?: number;
     /**
@@ -97,20 +101,6 @@ export class TelemetryApi extends runtime.BaseAPI {
             );
         }
 
-        if (requestParameters['from'] == null) {
-            throw new runtime.RequiredError(
-                'from',
-                'Required parameter "from" was null or undefined when calling listTelemetry().'
-            );
-        }
-
-        if (requestParameters['to'] == null) {
-            throw new runtime.RequiredError(
-                'to',
-                'Required parameter "to" was null or undefined when calling listTelemetry().'
-            );
-        }
-
         const queryParameters: any = {};
 
         if (requestParameters['metric'] != null) {
@@ -123,6 +113,10 @@ export class TelemetryApi extends runtime.BaseAPI {
 
         if (requestParameters['to'] != null) {
             queryParameters['to'] = runtime.serializeDateTime(requestParameters['to'] as any);
+        }
+
+        if (requestParameters['bucketSeconds'] != null) {
+            queryParameters['bucketSeconds'] = requestParameters['bucketSeconds'];
         }
 
         if (requestParameters['bucket'] != null) {
@@ -169,7 +163,7 @@ export class TelemetryApi extends runtime.BaseAPI {
     }
 
     /**
-     * By bucket start `ts`, ascending, within `from` and `to`. A `limit` of 5000 reads any accepted range aligned to its bucket in one page. A cursor resumes the same query, so pass the same one with it.
+     * By `bucketStartAt`, ascending, within `from` and `to`: the last 24 hours when you name neither. A `limit` of 5000 reads any accepted range aligned to its bucket in one page. A cursor resumes the same query, so pass the same one with it, `from` and `to` included.
      * Read a device metric as bucketed points
      */
     async listTelemetryRaw(requestParameters: ListTelemetryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ListTelemetryResponse>> {
@@ -180,7 +174,7 @@ export class TelemetryApi extends runtime.BaseAPI {
     }
 
     /**
-     * By bucket start `ts`, ascending, within `from` and `to`. A `limit` of 5000 reads any accepted range aligned to its bucket in one page. A cursor resumes the same query, so pass the same one with it.
+     * By `bucketStartAt`, ascending, within `from` and `to`: the last 24 hours when you name neither. A `limit` of 5000 reads any accepted range aligned to its bucket in one page. A cursor resumes the same query, so pass the same one with it, `from` and `to` included.
      * Read a device metric as bucketed points
      */
     async listTelemetry(requestParameters: ListTelemetryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ListTelemetryResponse> {
