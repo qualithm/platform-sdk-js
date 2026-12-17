@@ -20,7 +20,7 @@ import { mapValues } from '../runtime.js';
  */
 export interface UpdateScopeRequest {
     /**
-     * 
+     * 2 to 64 characters. Starts with a letter, then letters, digits, spaces, and single `.`, `'` or `-` inside a word
      */
     name: string;
 }
