@@ -5068,7 +5068,7 @@
         "operationId": "getDeviceCommand",
         "x-qualithm-audience": "management",
         "summary": "Get one command sent to a device",
-        "description": "`pending` until the command is sent or fails. Poll this after `createDeviceCommand` to learn its outcome.",
+        "description": "`pending` until the command is sent or fails, or `expired` when its device stayed offline past `expiresAt`. Poll this after `createDeviceCommand` to learn its outcome.",
         "tags": [
           "Commands"
         ],
@@ -12150,7 +12150,7 @@
               "skipped",
               "limited"
             ],
-            "description": "How the run ended. It can still change from `succeeded` to `failed` while a webhook step is `pending`"
+            "description": "How the run ended. It can still change from `succeeded` to `failed` while a webhook step is `pending`, and a failed webhook step sent again can move it from `failed` to `succeeded` unless the run itself gave up"
           },
           "steps": {
             "type": "array",
@@ -13946,7 +13946,8 @@
             "enum": [
               "pending",
               "sent",
-              "failed"
+              "failed",
+              "expired"
             ]
           },
           "lastError": {
@@ -13963,6 +13964,12 @@
             "type": "string",
             "format": "date-time",
             "description": "UTC time, RFC 3339",
+            "example": "2026-10-26T09:30:00.000Z"
+          },
+          "expiresAt": {
+            "description": "When a command that waited for its offline device expires, or expired. Absent when it never waited",
+            "type": "string",
+            "format": "date-time",
             "example": "2026-10-26T09:30:00.000Z"
           },
           "settledAt": {
@@ -14043,7 +14050,8 @@
             "enum": [
               "pending",
               "sent",
-              "failed"
+              "failed",
+              "expired"
             ],
             "description": "`pending` when queued, and on a retry with the same key: the command's own URL has its current status"
           }
@@ -15412,7 +15420,7 @@
               "skipped",
               "limited"
             ],
-            "description": "How the run ended. It can still change from `succeeded` to `failed` while a webhook step is `pending`"
+            "description": "How the run ended. It can still change from `succeeded` to `failed` while a webhook step is `pending`, and a failed webhook step sent again can move it from `failed` to `succeeded` unless the run itself gave up"
           },
           "triggeredAt": {
             "type": "string",
@@ -17182,6 +17190,12 @@
             "minLength": 1,
             "maxLength": 512,
             "description": "Caller-owned idempotency key: reuse it on retry so the device fires once. Not only spaces"
+          },
+          "expiresInSeconds": {
+            "description": "How long the command may wait for an offline device to reconnect before it expires unsent. Defaults to 300",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 900
           }
         },
         "required": [

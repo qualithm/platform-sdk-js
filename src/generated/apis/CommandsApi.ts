@@ -224,7 +224,7 @@ export class CommandsApi extends runtime.BaseAPI {
     }
 
     /**
-     * `pending` until the command is sent or fails. Poll this after `createDeviceCommand` to learn its outcome.
+     * `pending` until the command is sent or fails, or `expired` when its device stayed offline past `expiresAt`. Poll this after `createDeviceCommand` to learn its outcome.
      * Get one command sent to a device
      */
     async getDeviceCommandRaw(requestParameters: GetDeviceCommandRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetDeviceCommandResponse>> {
@@ -235,7 +235,7 @@ export class CommandsApi extends runtime.BaseAPI {
     }
 
     /**
-     * `pending` until the command is sent or fails. Poll this after `createDeviceCommand` to learn its outcome.
+     * `pending` until the command is sent or fails, or `expired` when its device stayed offline past `expiresAt`. Poll this after `createDeviceCommand` to learn its outcome.
      * Get one command sent to a device
      */
     async getDeviceCommand(requestParameters: GetDeviceCommandRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetDeviceCommandResponse> {
