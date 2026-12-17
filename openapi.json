@@ -3463,6 +3463,122 @@
         }
       }
     },
+    "/v1/teams/{teamId}/automations/{automationId}/runs/{runId}": {
+      "get": {
+        "operationId": "getAutomationRun",
+        "x-qualithm-audience": "management",
+        "summary": "Get one run of an automation",
+        "description": "`pending` until the run's chain has run. Poll this after `createAutomationRun` to learn its outcome.",
+        "tags": [
+          "Automations"
+        ],
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "x-qualithm-permission": "automation.read",
+        "x-qualithm-roles": [
+          "owner",
+          "manager",
+          "viewer"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "description": "The team the request acts on",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:tem_|tm_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "tem_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "automationId",
+            "in": "path",
+            "required": true,
+            "description": "An automation ID: `aut_<zone>_…`; also accepts the legacy `aut_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:aut_(?:defraa|sgsina|usnyca)_|aut_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "aut_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "description": "An automation run ID: `run_<zone>_…`; also accepts the legacy `run_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:run_(?:defraa|sgsina|usnyca)_|run_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "run_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get one run of an automation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAutomationRunResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
     "/v1/teams/{teamId}/automations/{automationId}/runs": {
       "get": {
         "operationId": "listAutomationRuns",
@@ -4943,6 +5059,122 @@
           },
           "503": {
             "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/teams/{teamId}/devices/{deviceId}/commands/{commandId}": {
+      "get": {
+        "operationId": "getDeviceCommand",
+        "x-qualithm-audience": "management",
+        "summary": "Get one command sent to a device",
+        "description": "`pending` until the command is sent or fails. Poll this after `createDeviceCommand` to learn its outcome.",
+        "tags": [
+          "Commands"
+        ],
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "x-qualithm-permission": "device.read",
+        "x-qualithm-roles": [
+          "owner",
+          "manager",
+          "viewer"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "description": "The team the request acts on",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:tem_|tm_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "tem_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "description": "A device ID: `dvc_<zone>_…`; also accepts the legacy `dev_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:dvc_(?:defraa|sgsina|usnyca)_|dvc_|dev_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "commandId",
+            "in": "path",
+            "required": true,
+            "description": "A command ID: `cmd_<zone>_…`; also accepts the legacy `cmd_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:cmd_(?:defraa|sgsina|usnyca)_|cmd_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "cmd_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get one command sent to a device",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetDeviceCommandResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
           }
         }
       }
@@ -13805,11 +14037,21 @@
           "duplicate": {
             "type": "boolean",
             "description": "True when the dedup key was already used: no second command was sent"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "sent",
+              "failed"
+            ],
+            "description": "`pending` when queued, and on a retry with the same key: the command's own URL has its current status"
           }
         },
         "required": [
           "id",
-          "duplicate"
+          "duplicate",
+          "status"
         ]
       },
       "Capability": {
@@ -15343,6 +15585,17 @@
           "data"
         ]
       },
+      "GetAutomationRunResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AutomationRun"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "ListAutomationRunsResponse": {
         "type": "object",
         "properties": {
@@ -15472,6 +15725,17 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/CapabilityPage"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetDeviceCommandResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DeviceCommand"
           }
         },
         "required": [
@@ -16501,10 +16765,22 @@
                 "pattern": "^(?:run_(?:defraa|sgsina|usnyca)_|run_)[0-9A-HJKMNP-TV-Z]{26}$",
                 "description": "The queued run's id",
                 "example": "run_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "succeeded",
+                  "failed",
+                  "skipped",
+                  "limited"
+                ],
+                "description": "`pending` when queued: the run's own URL has its current status"
               }
             },
             "required": [
-              "id"
+              "id",
+              "status"
             ]
           }
         },
@@ -16662,10 +16938,22 @@
                 "pattern": "^(?:run_(?:defraa|sgsina|usnyca)_|run_)[0-9A-HJKMNP-TV-Z]{26}$",
                 "description": "The queued run's id",
                 "example": "run_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "succeeded",
+                  "failed",
+                  "skipped",
+                  "limited"
+                ],
+                "description": "`pending` when queued: the run's own URL has its current status"
               }
             },
             "required": [
-              "id"
+              "id",
+              "status"
             ]
           }
         },
