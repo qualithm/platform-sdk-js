@@ -9006,7 +9006,7 @@
         "operationId": "createWebhookDelivery",
         "x-qualithm-audience": "management",
         "summary": "Send a failed webhook step again",
-        "description": "Sends the same body with the same `qualithm-idempotency-key` to the step's current URL, on a fresh retry schedule. The step is `pending` until the delivery settles. A failed delivery can be sent again for 7 days; after that the answer is `gone`.",
+        "description": "Sends the same body with the same `webhook-id` to the step's current URL, on a fresh retry schedule. The step is `pending` until the delivery settles. A failed delivery can be sent again for 7 days; after that the answer is `gone`.",
         "tags": [
           "Automations"
         ],
@@ -10426,6 +10426,107 @@
           },
           "503": {
             "$ref": "#/components/responses/BackendUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "automationWebhook": {
+      "post": {
+        "operationId": "receiveAutomationWebhook",
+        "x-qualithm-audience": "management",
+        "summary": "An automation's outbound-webhook step",
+        "description": "What an automation's outbound-webhook step POSTs to its URL. Verify `webhook-signature` with any Standard Webhooks library, against the raw body, before acting on it.\n\nDelivery is at least once: up to 8 attempts within 24 h, the first at once and each later one after 10 s, 1 min, 5 min, 30 min, 2 h, 6 h, 12 h, each spread by up to a fifth either way. A timeout, a connection failure, 408, 429 and any 5xx are retried; a longer `Retry-After` is honoured. Any other answer ends the delivery. A failed step can be sent again with createWebhookDelivery, with the same `webhook-id`, so drop an id you have already processed.",
+        "tags": [
+          "Automations"
+        ],
+        "parameters": [
+          {
+            "name": "webhook-id",
+            "in": "header",
+            "required": true,
+            "description": "The delivery's id, `<runId>:<stepIndex>`: the same on every retry and redelivery. Drop a request whose id you have already processed.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhook-timestamp",
+            "in": "header",
+            "required": true,
+            "description": "This attempt's Unix time in seconds; refuse one far from your clock",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            }
+          },
+          {
+            "name": "webhook-signature",
+            "in": "header",
+            "required": true,
+            "description": "Space-separated `v1,<base64>` signatures: HMAC-SHA256 of `<webhook-id>.<webhook-timestamp>.<body>`, as Standard Webhooks defines. A `whsec_` secret keys it by its decoded bytes; any other secret by its UTF-8 bytes, so give a Standard Webhooks library `whsec_` and the secret's base64.",
+            "schema": {
+              "type": "string",
+              "pattern": "^v1,[A-Za-z0-9+/=]+( v1,[A-Za-z0-9+/=]+)*$"
+            }
+          },
+          {
+            "name": "qualithm-signature",
+            "in": "header",
+            "required": true,
+            "description": "Legacy: `t=<webhook-timestamp>,v1=<hex>`, HMAC-SHA256 of `<t>.<body>` keyed by the secret's UTF-8 bytes. Verify `webhook-signature` instead.",
+            "deprecated": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^t=\\d+,v1=[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "qualithm-idempotency-key",
+            "in": "header",
+            "required": true,
+            "description": "Legacy: the same value as `webhook-id`",
+            "deprecated": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "Qualithm-Webhook/1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationWebhookPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "408": {
+            "description": "Retried, honouring a longer `Retry-After`"
+          },
+          "429": {
+            "description": "Retried, honouring a longer `Retry-After`"
+          },
+          "2XX": {
+            "description": "Delivered; the body is read and discarded"
+          },
+          "5XX": {
+            "description": "Retried, honouring a longer `Retry-After`"
+          },
+          "default": {
+            "description": "Fails the delivery at once: any 3xx, as redirects are never followed, or other 4xx"
           }
         }
       }
@@ -12743,6 +12844,76 @@
           "decisions"
         ],
         "description": "What an automation would do with a reading. Nothing is run, recorded or counted."
+      },
+      "AutomationWebhookPayload": {
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "type": "object",
+            "properties": {
+              "deviceId": {
+                "description": "The device that set off the run",
+                "type": "string"
+              },
+              "scopeId": {
+                "description": "That device's scope",
+                "type": "string"
+              },
+              "topic": {
+                "description": "An event trigger's telemetry topic",
+                "type": "string"
+              },
+              "metrics": {
+                "description": "An event trigger's reading; empty for a connectivity trigger",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "state": {
+                "description": "A connectivity trigger's new state",
+                "type": "string",
+                "enum": [
+                  "online",
+                  "offline"
+                ]
+              },
+              "tick": {
+                "description": "The ISO 8601 time a schedule trigger fired for",
+                "type": "string"
+              },
+              "source": {
+                "description": "Set by a webhook trigger",
+                "type": "string",
+                "const": "webhook"
+              },
+              "body": {
+                "description": "The JSON object a webhook trigger was sent",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "additionalProperties": {},
+            "description": "What started the run; its fields depend on the trigger's type"
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the delivery was queued; the same on every attempt and redelivery",
+            "example": "2026-10-26T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "trigger",
+          "sentAt"
+        ],
+        "description": "The JSON body an automation's outbound-webhook step sends."
       },
       "DashboardWidget": {
         "type": "object",
