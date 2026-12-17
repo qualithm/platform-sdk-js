@@ -14310,7 +14310,7 @@
                 "type": "null"
               }
             ],
-            "description": "The team's latest SLA credit, from the last two closed months"
+            "description": "The team's latest SLA credit, from the last three closed months"
           },
           "cheaperPlan": {
             "anyOf": [
@@ -15916,7 +15916,8 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "2 to 64 characters. Starts with a letter, then letters, digits, spaces, and single `.`, `'` or `-` inside a word"
           }
         },
         "required": [
@@ -16702,7 +16703,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Up to 64 characters"
+            "description": "2 to 64 characters. Starts with a letter, then letters, digits, spaces, and single `.`, `'` or `-` inside a word"
           },
           "zone": {
             "description": "Required for a top-level scope; a child takes its parent's zone",
@@ -16885,7 +16886,8 @@
             "maxItems": 20,
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "description": "An email address such as `name@example.com`, up to 128 characters. Stored in lowercase"
             },
             "description": "The addresses to invite, with or without an account"
           },
