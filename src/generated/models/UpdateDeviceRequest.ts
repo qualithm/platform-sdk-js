@@ -20,7 +20,7 @@ import { mapValues } from '../runtime.js';
  */
 export interface UpdateDeviceRequest {
     /**
-     * Unique among the live devices of the scope it ends up in; an empty name is refused
+     * 2 to 64 characters. Starts with a letter, then letters, digits, spaces, and single `.`, `'` or `-` inside a word. Unique among the live devices of the scope it ends up in
      */
     name?: string;
     /**

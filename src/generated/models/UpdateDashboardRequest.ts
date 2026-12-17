@@ -28,7 +28,7 @@ import {
  */
 export interface UpdateDashboardRequest {
     /**
-     * 
+     * 2 to 64 characters. Starts with a letter, then letters, digits, spaces, and single `.`, `'` or `-` inside a word
      */
     name?: string;
     /**

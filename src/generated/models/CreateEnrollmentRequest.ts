@@ -24,7 +24,7 @@ export interface CreateEnrollmentRequest {
      */
     scopeId: string;
     /**
-     * Up to 64 characters
+     * Up to 64 characters after trimming
      */
     label?: string;
     /**
