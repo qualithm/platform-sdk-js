@@ -39,6 +39,16 @@ import {
     CreateAutomationTriggerSecretResponseToJSON,
 } from '../models/CreateAutomationTriggerSecretResponse.js';
 import {
+    type CreateWebhookDeliveryRequest,
+    CreateWebhookDeliveryRequestFromJSON,
+    CreateWebhookDeliveryRequestToJSON,
+} from '../models/CreateWebhookDeliveryRequest.js';
+import {
+    type CreateWebhookDeliveryResponse,
+    CreateWebhookDeliveryResponseFromJSON,
+    CreateWebhookDeliveryResponseToJSON,
+} from '../models/CreateWebhookDeliveryResponse.js';
+import {
     type GetAutomationResponse,
     GetAutomationResponseFromJSON,
     GetAutomationResponseToJSON,
@@ -138,6 +148,29 @@ export interface CreateAutomationTriggerSecretRequest {
      * An automation ID: `aut_<zone>_…`; also accepts the legacy `aut_…`
      */
     automationId: string;
+    /**
+     * A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.
+     */
+    idempotencyKey?: string;
+}
+
+export interface CreateWebhookDeliveryOperationRequest {
+    /**
+     * The team the request acts on
+     */
+    teamId: string;
+    /**
+     * An automation ID: `aut_<zone>_…`; also accepts the legacy `aut_…`
+     */
+    automationId: string;
+    /**
+     * An automation run ID: `run_<zone>_…`; also accepts the legacy `run_…`
+     */
+    runId: string;
+    /**
+     * 
+     */
+    createWebhookDeliveryRequest: CreateWebhookDeliveryRequest;
     /**
      * A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.
      */
@@ -477,6 +510,91 @@ export class AutomationsApi extends runtime.BaseAPI {
      */
     async createAutomationTriggerSecret(requestParameters: CreateAutomationTriggerSecretRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateAutomationTriggerSecretResponse> {
         const response = await this.createAutomationTriggerSecretRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for createWebhookDelivery without sending the request
+     */
+    async createWebhookDeliveryRequestOpts(requestParameters: CreateWebhookDeliveryOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['teamId'] == null) {
+            throw new runtime.RequiredError(
+                'teamId',
+                'Required parameter "teamId" was null or undefined when calling createWebhookDelivery().'
+            );
+        }
+
+        if (requestParameters['automationId'] == null) {
+            throw new runtime.RequiredError(
+                'automationId',
+                'Required parameter "automationId" was null or undefined when calling createWebhookDelivery().'
+            );
+        }
+
+        if (requestParameters['runId'] == null) {
+            throw new runtime.RequiredError(
+                'runId',
+                'Required parameter "runId" was null or undefined when calling createWebhookDelivery().'
+            );
+        }
+
+        if (requestParameters['createWebhookDeliveryRequest'] == null) {
+            throw new runtime.RequiredError(
+                'createWebhookDeliveryRequest',
+                'Required parameter "createWebhookDeliveryRequest" was null or undefined when calling createWebhookDelivery().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['idempotencyKey'] != null) {
+            headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
+        }
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiToken", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/teams/{teamId}/automations/{automationId}/runs/{runId}/webhook-deliveries`;
+        urlPath = urlPath.replace('{teamId}', encodeURIComponent(String(requestParameters['teamId'])));
+        urlPath = urlPath.replace('{automationId}', encodeURIComponent(String(requestParameters['automationId'])));
+        urlPath = urlPath.replace('{runId}', encodeURIComponent(String(requestParameters['runId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CreateWebhookDeliveryRequestToJSON(requestParameters['createWebhookDeliveryRequest']),
+        };
+    }
+
+    /**
+     * Sends the same body with the same `qualithm-idempotency-key` to the step\'s current URL, on a fresh retry schedule. The step is `pending` until the delivery settles. A failed delivery can be sent again for 7 days; after that the answer is `gone`.
+     * Send a failed webhook step again
+     */
+    async createWebhookDeliveryRaw(requestParameters: CreateWebhookDeliveryOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateWebhookDeliveryResponse>> {
+        const requestOptions = await this.createWebhookDeliveryRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CreateWebhookDeliveryResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Sends the same body with the same `qualithm-idempotency-key` to the step\'s current URL, on a fresh retry schedule. The step is `pending` until the delivery settles. A failed delivery can be sent again for 7 days; after that the answer is `gone`.
+     * Send a failed webhook step again
+     */
+    async createWebhookDelivery(requestParameters: CreateWebhookDeliveryOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateWebhookDeliveryResponse> {
+        const response = await this.createWebhookDeliveryRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
