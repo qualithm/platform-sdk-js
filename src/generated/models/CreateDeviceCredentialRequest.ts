@@ -20,7 +20,7 @@ import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime }
  */
 export interface CreateDeviceCredentialRequest {
     /**
-     * Up to 64 characters
+     * Up to 64 characters after trimming
      */
     label?: string;
     /**

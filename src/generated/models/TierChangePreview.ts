@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { mapValues } from '../runtime.js';
+import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime.js';
 import type { Money } from './Money.js';
 import {
     MoneyFromJSON,
@@ -40,7 +40,11 @@ export interface TierChangePreview {
      */
     amountDue: Money;
     /**
-     * When the next bill is charged, in Unix seconds
+     * UTC time, RFC 3339
+     */
+    nextPaymentAttemptAt: Date | null;
+    /**
+     * Deprecated: use `nextPaymentAttemptAt`. When the next bill is charged, in Unix seconds.
      */
     nextPaymentAttempt: number | null;
 }
@@ -74,6 +78,7 @@ export function instanceOfTierChangePreview(value: object): value is TierChangeP
     if (!('from' in value) || value['from'] === undefined) return false;
     if (!('to' in value) || value['to'] === undefined) return false;
     if (!('amountDue' in value) || value['amountDue'] === undefined) return false;
+    if (!('nextPaymentAttemptAt' in value) || value['nextPaymentAttemptAt'] === undefined) return false;
     if (!('nextPaymentAttempt' in value) || value['nextPaymentAttempt'] === undefined) return false;
     return true;
 }
@@ -91,6 +96,7 @@ export function TierChangePreviewFromJSONTyped(json: any, ignoreDiscriminator: b
         'from': json['from'],
         'to': json['to'],
         'amountDue': MoneyFromJSON(json['amountDue']),
+        'nextPaymentAttemptAt': (json['nextPaymentAttemptAt'] == null ? null : parseDateTime(json['nextPaymentAttemptAt'])),
         'nextPaymentAttempt': json['nextPaymentAttempt'],
     };
 }
@@ -109,6 +115,7 @@ export function TierChangePreviewToJSONTyped(value?: TierChangePreview | null, i
         'from': value['from'],
         'to': value['to'],
         'amountDue': MoneyToJSON(value['amountDue']),
+        'nextPaymentAttemptAt': value['nextPaymentAttemptAt'] == null ? value['nextPaymentAttemptAt'] : serializeDateTime(value['nextPaymentAttemptAt']),
         'nextPaymentAttempt': value['nextPaymentAttempt'],
     };
 }
