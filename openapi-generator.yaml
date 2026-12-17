@@ -1,7 +1,7 @@
 # Generator options for scripts/generate. The generator version is the image
-# pinned in scripts/generate.
+# pinned in scripts/generate, which writes the input spec from openapi.json.
 generatorName: typescript-fetch
-inputSpec: /local/openapi.json
+inputSpec: /local/.openapi-generator-input.json
 outputDir: /local/src/generated
 additionalProperties:
   supportsES6: true

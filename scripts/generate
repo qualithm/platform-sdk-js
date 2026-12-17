@@ -5,8 +5,15 @@
 set -eu
 
 IMAGE="openapitools/openapi-generator-cli:v7.27.0@sha256:949efd0d5cf3c093ef169887b2ebe0879ee2e8074b6476264232ce4fd8ef46d0"
+# The spec the generator reads: openapi.json less its `webhooks`. A webhook is a
+# request the platform sends, not one this client makes, and typescript-fetch
+# emits each as a broken API method with an empty model import. Its payload
+# schemas stay in components, so their models are still generated.
+INPUT=.openapi-generator-input.json
 
 cd "$(dirname "$0")/.."
+trap 'rm -f "$INPUT"' EXIT
+jq 'del(.webhooks)' openapi.json >"$INPUT"
 rm -rf src/generated
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/local" "$IMAGE" \
   generate --config /local/openapi-generator.yaml --skip-validate-spec >/dev/null
