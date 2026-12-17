@@ -31,6 +31,10 @@ export interface CreateDeviceCommandRequest {
      * Caller-owned idempotency key: reuse it on retry so the device fires once. Not only spaces
      */
     dedupKey: string;
+    /**
+     * How long the command may wait for an offline device to reconnect before it expires unsent. Defaults to 300
+     */
+    expiresInSeconds?: number;
 }
 
 /**
@@ -55,6 +59,7 @@ export function CreateDeviceCommandRequestFromJSONTyped(json: any, ignoreDiscrim
         'capability': json['capability'],
         'value': json['value'] === undefined ? undefined : json['value'] === null ? null : json['value'],
         'dedupKey': json['dedupKey'],
+        'expiresInSeconds': json['expiresInSeconds'] == null ? undefined : json['expiresInSeconds'],
     };
 }
 
@@ -72,6 +77,7 @@ export function CreateDeviceCommandRequestToJSONTyped(value?: CreateDeviceComman
         'capability': value['capability'],
         'value': value['value'],
         'dedupKey': value['dedupKey'],
+        'expiresInSeconds': value['expiresInSeconds'],
     };
 }
 
