@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { AutomationDeliveryAttempt } from './AutomationDeliveryAttempt.js';
+import {
+    AutomationDeliveryAttemptFromJSON,
+    AutomationDeliveryAttemptFromJSONTyped,
+    AutomationDeliveryAttemptToJSON,
+    AutomationDeliveryAttemptToJSONTyped,
+} from './AutomationDeliveryAttempt.js';
+
 /**
  * 
  * @export
@@ -32,7 +40,7 @@ export interface AutomationRunStep {
      */
     type?: AutomationRunStepTypeEnum;
     /**
-     * 
+     * What the step came to. A webhook step is `pending` while it is being delivered, which can take up to 24 hours and end after its run has
      */
     outcome: AutomationRunStepOutcomeEnum;
     /**
@@ -43,6 +51,10 @@ export interface AutomationRunStep {
      * 
      */
     durationMs?: number;
+    /**
+     * Every try at delivering a webhook step, oldest first, once it settles
+     */
+    attempts?: Array<AutomationDeliveryAttempt>;
 }
 
 
@@ -71,6 +83,7 @@ export type AutomationRunStepTypeEnum = typeof AutomationRunStepTypeEnum[keyof t
 export const AutomationRunStepOutcomeEnum = {
     passed: 'passed',
     halted: 'halted',
+    pending: 'pending',
     succeeded: 'succeeded',
     failed: 'failed',
     skipped: 'skipped',
@@ -104,6 +117,7 @@ export function AutomationRunStepFromJSONTyped(json: any, ignoreDiscriminator: b
         'outcome': json['outcome'],
         'error': json['error'] == null ? undefined : json['error'],
         'durationMs': json['durationMs'] == null ? undefined : json['durationMs'],
+        'attempts': json['attempts'] == null ? undefined : ((json['attempts'] as Array<any>).map(AutomationDeliveryAttemptFromJSON)),
     };
 }
 
@@ -124,6 +138,7 @@ export function AutomationRunStepToJSONTyped(value?: AutomationRunStep | null, i
         'outcome': value['outcome'],
         'error': value['error'],
         'durationMs': value['durationMs'],
+        'attempts': value['attempts'] == null ? undefined : ((value['attempts'] as Array<any>).map(AutomationDeliveryAttemptToJSON)),
     };
 }
 
