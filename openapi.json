@@ -3,7 +3,7 @@
   "info": {
     "title": "Qualithm Platform API",
     "version": "1",
-    "description": "Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page.\n\nA request body with a field the endpoint doesn't define is refused with 400 `bad_request`, naming the field.\n\n## IDs\n\nEvery ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone's name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.\n\n| Kind | Code | Zoned | Old prefix |\n| ---- | ---- | ----- | ---------- |\n| account | `acc` | No |  |\n| API token | `tok` | No |  |\n| audit event | `aud` | No | `evt_` |\n| billing adjustment | `adj` | No |  |\n| data-access grant | `dag` | No |  |\n| device authority | `dca` | No | `auth_` |\n| automation | `aut` | Yes |  |\n| campaign | `cmp` | No | `cmpn_` |\n| capability | `cap` | Yes |  |\n| command | `cmd` | Yes |  |\n| credential | `crd` | Yes | `cred_` |\n| dashboard | `dsh` | Yes | `dash_` |\n| dashboard share link | `shr` | Yes |  |\n| device | `dvc` | Yes | `dev_` |\n| email dispatch | `eml` | No |  |\n| claim code | `enr` | Yes |  |\n| invite | `ivt` | No |  |\n| invoice | `inv` | No |  |\n| known problem | `kpb` | No |  |\n| known problem subscription | `kps` | No |  |\n| legal document | `lgl` | No | `doc_` |\n| member | `mbr` | No | `mem_` |\n| OAuth authorization code | `oac` | No |  |\n| OAuth grant | `ogr` | No |  |\n| OAuth token | `oat` | No | `otk_` |\n| one-time code | `otc` | No | `otp_` |\n| overage report | `ovr` | No |  |\n| team plan | `pln` | No | `plan_` |\n| push dispatch | `psh` | No |  |\n| push subscription | `psb` | No | `sub_` |\n| automation run | `run` | Yes |  |\n| scope | `scp` | Yes | `spc_` |\n| session | `ses` | No |  |\n| SLA credit | `slc` | No |  |\n| support ticket message | `tkm` | No |  |\n| support ticket | `tkt` | No |  |\n| stats digest | `dig` | No | `dgst_` |\n| Polar event | `pev` | No |  |\n| team | `tem` | No | `tm_` |\n| team event | `tev` | No |  |\n| uptime record | `upt` | No |  |\n| usage rollup | `usg` | No | `use_` |\n| team preference | `wks` | No |  |"
+    "description": "Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page. A list several zones hold may come back partial: it then names the zones it misses in `unavailableZones`.\n\nA request body with a field the endpoint doesn't define is refused with 400 `bad_request`, naming the field.\n\n## IDs\n\nEvery ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone's name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.\n\n| Kind | Code | Zoned | Old prefix |\n| ---- | ---- | ----- | ---------- |\n| account | `acc` | No |  |\n| API token | `tok` | No |  |\n| audit event | `aud` | No | `evt_` |\n| billing adjustment | `adj` | No |  |\n| data-access grant | `dag` | No |  |\n| device authority | `dca` | No | `auth_` |\n| automation | `aut` | Yes |  |\n| campaign | `cmp` | No | `cmpn_` |\n| capability | `cap` | Yes |  |\n| command | `cmd` | Yes |  |\n| credential | `crd` | Yes | `cred_` |\n| dashboard | `dsh` | Yes | `dash_` |\n| dashboard share link | `shr` | Yes |  |\n| device | `dvc` | Yes | `dev_` |\n| email dispatch | `eml` | No |  |\n| claim code | `enr` | Yes |  |\n| invite | `ivt` | No |  |\n| invoice | `inv` | No |  |\n| known problem | `kpb` | No |  |\n| known problem subscription | `kps` | No |  |\n| legal document | `lgl` | No | `doc_` |\n| member | `mbr` | No | `mem_` |\n| OAuth authorization code | `oac` | No |  |\n| OAuth grant | `ogr` | No |  |\n| OAuth token | `oat` | No | `otk_` |\n| one-time code | `otc` | No | `otp_` |\n| overage report | `ovr` | No |  |\n| team plan | `pln` | No | `plan_` |\n| push dispatch | `psh` | No |  |\n| push subscription | `psb` | No | `sub_` |\n| automation run | `run` | Yes |  |\n| scope | `scp` | Yes | `spc_` |\n| session | `ses` | No |  |\n| SLA credit | `slc` | No |  |\n| support ticket message | `tkm` | No |  |\n| support ticket | `tkt` | No |  |\n| stats digest | `dig` | No | `dgst_` |\n| Polar event | `pev` | No |  |\n| team | `tem` | No | `tm_` |\n| team event | `tev` | No |  |\n| uptime record | `upt` | No |  |\n| usage rollup | `usg` | No | `use_` |\n| team preference | `wks` | No |  |"
   },
   "paths": {
     "/v1/teams/{teamId}/api-tokens/{tokenId}": {
@@ -3198,6 +3198,12 @@
                   "type": "string"
                 }
               },
+              "Qualithm-Unavailable-Zones": {
+                "description": "Only on a partial page: the zones whose items are missing from it, comma-separated, as in `unavailableZones`",
+                "schema": {
+                  "type": "string"
+                }
+              },
               "RateLimit": {
                 "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
                 "schema": {
@@ -3538,6 +3544,12 @@
                   "type": "string"
                 }
               },
+              "Qualithm-Unavailable-Zones": {
+                "description": "Only on a partial page: the zones whose items are missing from it, comma-separated, as in `unavailableZones`",
+                "schema": {
+                  "type": "string"
+                }
+              },
               "RateLimit": {
                 "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
                 "schema": {
@@ -3861,6 +3873,12 @@
             "headers": {
               "Request-Id": {
                 "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Qualithm-Unavailable-Zones": {
+                "description": "Only on a partial page: the zones whose items are missing from it, comma-separated, as in `unavailableZones`",
                 "schema": {
                   "type": "string"
                 }
@@ -4646,6 +4664,12 @@
                   "type": "string"
                 }
               },
+              "Qualithm-Unavailable-Zones": {
+                "description": "Only on a partial page: the zones whose items are missing from it, comma-separated, as in `unavailableZones`",
+                "schema": {
+                  "type": "string"
+                }
+              },
               "RateLimit": {
                 "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
                 "schema": {
@@ -5000,6 +5024,12 @@
             "headers": {
               "Request-Id": {
                 "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Qualithm-Unavailable-Zones": {
+                "description": "Only on a partial page: the zones whose items are missing from it, comma-separated, as in `unavailableZones`",
                 "schema": {
                   "type": "string"
                 }
@@ -5589,6 +5619,12 @@
             "headers": {
               "Request-Id": {
                 "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Qualithm-Unavailable-Zones": {
+                "description": "Only on a partial page: the zones whose items are missing from it, comma-separated, as in `unavailableZones`",
                 "schema": {
                   "type": "string"
                 }
@@ -10061,7 +10097,8 @@
           "enrollment_limit",
           "team_limit",
           "device_limit",
-          "route_not_found"
+          "route_not_found",
+          "outcome_unknown"
         ],
         "description": "A stable machine code. Branch on it, never on `message`; decode an unknown value to a fallback."
       },
@@ -11281,6 +11318,14 @@
                 "type": "null"
               }
             ]
+          },
+          "unavailableZones": {
+            "description": "Only on a partial page: the zones that could not be read, whose items are missing from it. `nextCursor` is then `null`; ask for the same page again to see them.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZoneId"
+            }
           }
         },
         "required": [
@@ -11585,6 +11630,14 @@
                 "type": "null"
               }
             ]
+          },
+          "unavailableZones": {
+            "description": "Only on a partial page: the zones that could not be read, whose items are missing from it. `nextCursor` is then `null`; ask for the same page again to see them.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZoneId"
+            }
           }
         },
         "required": [
@@ -11746,6 +11799,14 @@
                 "type": "null"
               }
             ]
+          },
+          "unavailableZones": {
+            "description": "Only on a partial page: the zones that could not be read, whose items are missing from it. `nextCursor` is then `null`; ask for the same page again to see them.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZoneId"
+            }
           }
         },
         "required": [
@@ -12429,6 +12490,14 @@
                 "type": "null"
               }
             ]
+          },
+          "unavailableZones": {
+            "description": "Only on a partial page: the zones that could not be read, whose items are missing from it. `nextCursor` is then `null`; ask for the same page again to see them.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZoneId"
+            }
           }
         },
         "required": [
@@ -13514,6 +13583,14 @@
                 "type": "null"
               }
             ]
+          },
+          "unavailableZones": {
+            "description": "Only on a partial page: the zones that could not be read, whose items are missing from it. `nextCursor` is then `null`; ask for the same page again to see them.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZoneId"
+            }
           }
         },
         "required": [
@@ -13892,6 +13969,14 @@
                 "type": "null"
               }
             ]
+          },
+          "unavailableZones": {
+            "description": "Only on a partial page: the zones that could not be read, whose items are missing from it. `nextCursor` is then `null`; ask for the same page again to see them.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZoneId"
+            }
           }
         },
         "required": [
@@ -16982,7 +17067,7 @@
         }
       },
       "InternalError": {
-        "description": "An unexpected error.",
+        "description": "An unexpected error. `outcome_unknown` means the request may have taken effect: check before sending it again. A retry with the same `Idempotency-Key` gets this answer again, never a second run.",
         "content": {
           "application/json": {
             "schema": {
