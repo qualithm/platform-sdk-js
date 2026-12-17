@@ -39,6 +39,8 @@ export * from './AutomationTestTrigger.js';
 export * from './AutomationTestTriggerState.js';
 export * from './AutomationTrigger.js';
 export * from './AutomationTriggerSecret.js';
+export * from './AutomationWebhookPayload.js';
+export * from './AutomationWebhookPayloadTrigger.js';
 export * from './BillingSummary.js';
 export * from './BillingSummaryCancellation.js';
 export * from './BillingSummaryCheaperPlan.js';
