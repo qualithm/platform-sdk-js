@@ -22,7 +22,7 @@ import {
 } from './Money.js';
 
 /**
- * The team's latest SLA credit, from the last two closed months
+ * The team's latest SLA credit, from the last three closed months
  * @export
  * @interface BillingSummarySlaCredit
  */
