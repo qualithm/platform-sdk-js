@@ -29,6 +29,11 @@ import {
     CreateDeviceCommandResponseToJSON,
 } from '../models/CreateDeviceCommandResponse.js';
 import {
+    type GetDeviceCommandResponse,
+    GetDeviceCommandResponseFromJSON,
+    GetDeviceCommandResponseToJSON,
+} from '../models/GetDeviceCommandResponse.js';
+import {
     type ListDeviceCommandsResponse,
     ListDeviceCommandsResponseFromJSON,
     ListDeviceCommandsResponseToJSON,
@@ -51,6 +56,21 @@ export interface CreateDeviceCommandOperationRequest {
      * A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.
      */
     idempotencyKey?: string;
+}
+
+export interface GetDeviceCommandRequest {
+    /**
+     * The team the request acts on
+     */
+    teamId: string;
+    /**
+     * A device ID: `dvc_<zone>_…`; also accepts the legacy `dev_…`
+     */
+    deviceId: string;
+    /**
+     * A command ID: `cmd_<zone>_…`; also accepts the legacy `cmd_…`
+     */
+    commandId: string;
 }
 
 export interface ListDeviceCommandsRequest {
@@ -149,6 +169,77 @@ export class CommandsApi extends runtime.BaseAPI {
      */
     async createDeviceCommand(requestParameters: CreateDeviceCommandOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateDeviceCommandResponse> {
         const response = await this.createDeviceCommandRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for getDeviceCommand without sending the request
+     */
+    async getDeviceCommandRequestOpts(requestParameters: GetDeviceCommandRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['teamId'] == null) {
+            throw new runtime.RequiredError(
+                'teamId',
+                'Required parameter "teamId" was null or undefined when calling getDeviceCommand().'
+            );
+        }
+
+        if (requestParameters['deviceId'] == null) {
+            throw new runtime.RequiredError(
+                'deviceId',
+                'Required parameter "deviceId" was null or undefined when calling getDeviceCommand().'
+            );
+        }
+
+        if (requestParameters['commandId'] == null) {
+            throw new runtime.RequiredError(
+                'commandId',
+                'Required parameter "commandId" was null or undefined when calling getDeviceCommand().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiToken", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/teams/{teamId}/devices/{deviceId}/commands/{commandId}`;
+        urlPath = urlPath.replace('{teamId}', encodeURIComponent(String(requestParameters['teamId'])));
+        urlPath = urlPath.replace('{deviceId}', encodeURIComponent(String(requestParameters['deviceId'])));
+        urlPath = urlPath.replace('{commandId}', encodeURIComponent(String(requestParameters['commandId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * `pending` until the command is sent or fails. Poll this after `createDeviceCommand` to learn its outcome.
+     * Get one command sent to a device
+     */
+    async getDeviceCommandRaw(requestParameters: GetDeviceCommandRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetDeviceCommandResponse>> {
+        const requestOptions = await this.getDeviceCommandRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetDeviceCommandResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * `pending` until the command is sent or fails. Poll this after `createDeviceCommand` to learn its outcome.
+     * Get one command sent to a device
+     */
+    async getDeviceCommand(requestParameters: GetDeviceCommandRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetDeviceCommandResponse> {
+        const response = await this.getDeviceCommandRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

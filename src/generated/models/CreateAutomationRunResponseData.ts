@@ -23,13 +23,32 @@ export interface CreateAutomationRunResponseData {
      * The queued run's id
      */
     id: string;
+    /**
+     * `pending` when queued: the run's own URL has its current status
+     */
+    status: CreateAutomationRunResponseDataStatusEnum;
 }
+
+
+/**
+ * @export
+ */
+export const CreateAutomationRunResponseDataStatusEnum = {
+    pending: 'pending',
+    succeeded: 'succeeded',
+    failed: 'failed',
+    skipped: 'skipped',
+    limited: 'limited',
+} as const;
+export type CreateAutomationRunResponseDataStatusEnum = typeof CreateAutomationRunResponseDataStatusEnum[keyof typeof CreateAutomationRunResponseDataStatusEnum];
+
 
 /**
  * Check if a given object implements the CreateAutomationRunResponseData interface.
  */
 export function instanceOfCreateAutomationRunResponseData(value: object): value is CreateAutomationRunResponseData {
     if (!('id' in value) || value['id'] === undefined) return false;
+    if (!('status' in value) || value['status'] === undefined) return false;
     return true;
 }
 
@@ -44,6 +63,7 @@ export function CreateAutomationRunResponseDataFromJSONTyped(json: any, ignoreDi
     return {
         
         'id': json['id'],
+        'status': json['status'],
     };
 }
 
@@ -59,6 +79,7 @@ export function CreateAutomationRunResponseDataToJSONTyped(value?: CreateAutomat
     return {
         
         'id': value['id'],
+        'status': value['status'],
     };
 }
 

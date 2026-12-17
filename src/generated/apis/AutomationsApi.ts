@@ -54,6 +54,11 @@ import {
     GetAutomationResponseToJSON,
 } from '../models/GetAutomationResponse.js';
 import {
+    type GetAutomationRunResponse,
+    GetAutomationRunResponseFromJSON,
+    GetAutomationRunResponseToJSON,
+} from '../models/GetAutomationRunResponse.js';
+import {
     type ListAutomationRunsResponse,
     ListAutomationRunsResponseFromJSON,
     ListAutomationRunsResponseToJSON,
@@ -201,6 +206,21 @@ export interface GetAutomationRequest {
      * An automation ID: `aut_<zone>_…`; also accepts the legacy `aut_…`
      */
     automationId: string;
+}
+
+export interface GetAutomationRunRequest {
+    /**
+     * The team the request acts on
+     */
+    teamId: string;
+    /**
+     * An automation ID: `aut_<zone>_…`; also accepts the legacy `aut_…`
+     */
+    automationId: string;
+    /**
+     * An automation run ID: `run_<zone>_…`; also accepts the legacy `run_…`
+     */
+    runId: string;
 }
 
 export interface ListAutomationRunsRequest {
@@ -720,6 +740,77 @@ export class AutomationsApi extends runtime.BaseAPI {
      */
     async getAutomation(requestParameters: GetAutomationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetAutomationResponse> {
         const response = await this.getAutomationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for getAutomationRun without sending the request
+     */
+    async getAutomationRunRequestOpts(requestParameters: GetAutomationRunRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['teamId'] == null) {
+            throw new runtime.RequiredError(
+                'teamId',
+                'Required parameter "teamId" was null or undefined when calling getAutomationRun().'
+            );
+        }
+
+        if (requestParameters['automationId'] == null) {
+            throw new runtime.RequiredError(
+                'automationId',
+                'Required parameter "automationId" was null or undefined when calling getAutomationRun().'
+            );
+        }
+
+        if (requestParameters['runId'] == null) {
+            throw new runtime.RequiredError(
+                'runId',
+                'Required parameter "runId" was null or undefined when calling getAutomationRun().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiToken", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/teams/{teamId}/automations/{automationId}/runs/{runId}`;
+        urlPath = urlPath.replace('{teamId}', encodeURIComponent(String(requestParameters['teamId'])));
+        urlPath = urlPath.replace('{automationId}', encodeURIComponent(String(requestParameters['automationId'])));
+        urlPath = urlPath.replace('{runId}', encodeURIComponent(String(requestParameters['runId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * `pending` until the run\'s chain has run. Poll this after `createAutomationRun` to learn its outcome.
+     * Get one run of an automation
+     */
+    async getAutomationRunRaw(requestParameters: GetAutomationRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetAutomationRunResponse>> {
+        const requestOptions = await this.getAutomationRunRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetAutomationRunResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * `pending` until the run\'s chain has run. Poll this after `createAutomationRun` to learn its outcome.
+     * Get one run of an automation
+     */
+    async getAutomationRun(requestParameters: GetAutomationRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetAutomationRunResponse> {
+        const response = await this.getAutomationRunRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
