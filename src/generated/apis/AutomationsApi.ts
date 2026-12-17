@@ -599,7 +599,7 @@ export class AutomationsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Sends the same body with the same `qualithm-idempotency-key` to the step\'s current URL, on a fresh retry schedule. The step is `pending` until the delivery settles. A failed delivery can be sent again for 7 days; after that the answer is `gone`.
+     * Sends the same body with the same `webhook-id` to the step\'s current URL, on a fresh retry schedule. The step is `pending` until the delivery settles. A failed delivery can be sent again for 7 days; after that the answer is `gone`.
      * Send a failed webhook step again
      */
     async createWebhookDeliveryRaw(requestParameters: CreateWebhookDeliveryOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateWebhookDeliveryResponse>> {
@@ -610,7 +610,7 @@ export class AutomationsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Sends the same body with the same `qualithm-idempotency-key` to the step\'s current URL, on a fresh retry schedule. The step is `pending` until the delivery settles. A failed delivery can be sent again for 7 days; after that the answer is `gone`.
+     * Sends the same body with the same `webhook-id` to the step\'s current URL, on a fresh retry schedule. The step is `pending` until the delivery settles. A failed delivery can be sent again for 7 days; after that the answer is `gone`.
      * Send a failed webhook step again
      */
     async createWebhookDelivery(requestParameters: CreateWebhookDeliveryOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateWebhookDeliveryResponse> {
