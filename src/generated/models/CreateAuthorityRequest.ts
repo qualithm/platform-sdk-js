@@ -20,7 +20,7 @@ import { mapValues } from '../runtime.js';
  */
 export interface CreateAuthorityRequest {
     /**
-     * 1 to 64 characters
+     * 1 to 64 characters after trimming
      */
     name: string;
     /**

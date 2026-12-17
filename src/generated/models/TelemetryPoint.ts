@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { mapValues } from '../runtime.js';
+import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime.js';
 /**
  * 
  * @export
@@ -20,7 +20,12 @@ import { mapValues } from '../runtime.js';
  */
 export interface TelemetryPoint {
     /**
-     * The bucket start, epoch milliseconds
+     * When the bucket starts, RFC 3339 in UTC
+     */
+    bucketStartAt: Date;
+    /**
+     * Deprecated: use `bucketStartAt`. The bucket start, epoch milliseconds.
+     * @deprecated
      */
     ts: number;
     /**
@@ -33,6 +38,7 @@ export interface TelemetryPoint {
  * Check if a given object implements the TelemetryPoint interface.
  */
 export function instanceOfTelemetryPoint(value: object): value is TelemetryPoint {
+    if (!('bucketStartAt' in value) || value['bucketStartAt'] === undefined) return false;
     if (!('ts' in value) || value['ts'] === undefined) return false;
     if (!('value' in value) || value['value'] === undefined) return false;
     return true;
@@ -48,6 +54,7 @@ export function TelemetryPointFromJSONTyped(json: any, ignoreDiscriminator: bool
     }
     return {
         
+        'bucketStartAt': (json['bucketStartAt'] == null ? json['bucketStartAt'] : parseDateTime(json['bucketStartAt'])),
         'ts': json['ts'],
         'value': json['value'],
     };
@@ -64,6 +71,7 @@ export function TelemetryPointToJSONTyped(value?: TelemetryPoint | null, ignoreD
 
     return {
         
+        'bucketStartAt': value['bucketStartAt'] == null ? value['bucketStartAt'] : serializeDateTime(value['bucketStartAt']),
         'ts': value['ts'],
         'value': value['value'],
     };
