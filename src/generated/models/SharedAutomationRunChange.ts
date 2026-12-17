@@ -24,7 +24,7 @@ export interface SharedAutomationRunChange {
      */
     automationId: string;
     /**
-     * 
+     * How the run ended. It can still change from `succeeded` to `failed` while a webhook step is `pending`
      */
     status: SharedAutomationRunChangeStatusEnum;
     /**

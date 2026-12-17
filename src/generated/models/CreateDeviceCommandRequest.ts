@@ -28,7 +28,7 @@ export interface CreateDeviceCommandRequest {
      */
     value?: any | null;
     /**
-     * Caller-owned idempotency key: reuse it on retry so the device fires once
+     * Caller-owned idempotency key: reuse it on retry so the device fires once. Not only spaces
      */
     dedupKey: string;
 }
