@@ -41,6 +41,7 @@ export const QueuedCommandStatusEnum = {
     pending: 'pending',
     sent: 'sent',
     failed: 'failed',
+    expired: 'expired',
 } as const;
 export type QueuedCommandStatusEnum = typeof QueuedCommandStatusEnum[keyof typeof QueuedCommandStatusEnum];
 

@@ -48,6 +48,10 @@ export interface DeviceCommand {
      */
     enqueuedAt: Date;
     /**
+     * When a command that waited for its offline device expires, or expired. Absent when it never waited
+     */
+    expiresAt?: Date;
+    /**
      * UTC time, RFC 3339
      */
     settledAt: Date | null;
@@ -71,6 +75,7 @@ export const DeviceCommandStatusEnum = {
     pending: 'pending',
     sent: 'sent',
     failed: 'failed',
+    expired: 'expired',
 } as const;
 export type DeviceCommandStatusEnum = typeof DeviceCommandStatusEnum[keyof typeof DeviceCommandStatusEnum];
 
@@ -107,6 +112,7 @@ export function DeviceCommandFromJSONTyped(json: any, ignoreDiscriminator: boole
         'status': json['status'],
         'lastError': json['lastError'],
         'enqueuedAt': (json['enqueuedAt'] == null ? json['enqueuedAt'] : parseDateTime(json['enqueuedAt'])),
+        'expiresAt': json['expiresAt'] == null ? undefined : (parseDateTime(json['expiresAt'])),
         'settledAt': (json['settledAt'] == null ? null : parseDateTime(json['settledAt'])),
     };
 }
@@ -129,6 +135,7 @@ export function DeviceCommandToJSONTyped(value?: DeviceCommand | null, ignoreDis
         'status': value['status'],
         'lastError': value['lastError'],
         'enqueuedAt': value['enqueuedAt'] == null ? value['enqueuedAt'] : serializeDateTime(value['enqueuedAt']),
+        'expiresAt': value['expiresAt'] == null ? value['expiresAt'] : serializeDateTime(value['expiresAt']),
         'settledAt': value['settledAt'] == null ? value['settledAt'] : serializeDateTime(value['settledAt']),
     };
 }
