@@ -27,7 +27,23 @@ export interface QueuedCommand {
      * True when the dedup key was already used: no second command was sent
      */
     duplicate: boolean;
+    /**
+     * `pending` when queued, and on a retry with the same key: the command's own URL has its current status
+     */
+    status: QueuedCommandStatusEnum;
 }
+
+
+/**
+ * @export
+ */
+export const QueuedCommandStatusEnum = {
+    pending: 'pending',
+    sent: 'sent',
+    failed: 'failed',
+} as const;
+export type QueuedCommandStatusEnum = typeof QueuedCommandStatusEnum[keyof typeof QueuedCommandStatusEnum];
+
 
 /**
  * Check if a given object implements the QueuedCommand interface.
@@ -35,6 +51,7 @@ export interface QueuedCommand {
 export function instanceOfQueuedCommand(value: object): value is QueuedCommand {
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('duplicate' in value) || value['duplicate'] === undefined) return false;
+    if (!('status' in value) || value['status'] === undefined) return false;
     return true;
 }
 
@@ -50,6 +67,7 @@ export function QueuedCommandFromJSONTyped(json: any, ignoreDiscriminator: boole
         
         'id': json['id'],
         'duplicate': json['duplicate'],
+        'status': json['status'],
     };
 }
 
@@ -66,6 +84,7 @@ export function QueuedCommandToJSONTyped(value?: QueuedCommand | null, ignoreDis
         
         'id': value['id'],
         'duplicate': value['duplicate'],
+        'status': value['status'],
     };
 }
 
