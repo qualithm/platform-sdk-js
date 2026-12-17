@@ -13967,7 +13967,7 @@
             "example": "2026-10-26T09:30:00.000Z"
           },
           "expiresAt": {
-            "description": "When a command that waited for its offline device expires, or expired. Absent when it never waited",
+            "description": "When the command's window closes, or closed: set once it waited for its offline device, and on every `expired` command. Absent otherwise",
             "type": "string",
             "format": "date-time",
             "example": "2026-10-26T09:30:00.000Z"

@@ -48,7 +48,7 @@ export interface DeviceCommand {
      */
     enqueuedAt: Date;
     /**
-     * When a command that waited for its offline device expires, or expired. Absent when it never waited
+     * When the command's window closes, or closed: set once it waited for its offline device, and on every `expired` command. Absent otherwise
      */
     expiresAt?: Date;
     /**
