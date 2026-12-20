@@ -44,7 +44,7 @@ export interface CreateAuthorityOperationRequest {
      */
     createAuthorityRequest: CreateAuthorityRequest;
     /**
-     * A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.
+     * A unique key for this request. A retry with the same key, path, query and body returns the first response instead of acting again; keys last 24 hours. A route whose success carries a secret, such as a credential or a claim code, keeps only that it succeeded: a retry of its success gets `409 idempotency_reply_withheld`, so read the resource or send a new key.
      */
     idempotencyKey?: string;
 }
@@ -130,6 +130,7 @@ export class AuthoritiesApi extends runtime.BaseAPI {
     }
 
     /**
+     * `409` with `authority_limit` when the team already holds 20 active authorities; revoking one frees its slot.
      * Register a certificate authority
      */
     async createAuthorityRaw(requestParameters: CreateAuthorityOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateAuthorityResponse>> {
@@ -140,6 +141,7 @@ export class AuthoritiesApi extends runtime.BaseAPI {
     }
 
     /**
+     * `409` with `authority_limit` when the team already holds 20 active authorities; revoking one frees its slot.
      * Register a certificate authority
      */
     async createAuthority(requestParameters: CreateAuthorityOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateAuthorityResponse> {
