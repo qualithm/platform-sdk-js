@@ -78,7 +78,7 @@ export interface AddSupportTicketMessageOperationRequest {
      */
     addSupportTicketMessageRequest: AddSupportTicketMessageRequest;
     /**
-     * A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.
+     * A unique key for this request. A retry with the same key, path, query and body returns the first response instead of acting again; keys last 24 hours. A route whose success carries a secret, such as a credential or a claim code, keeps only that it succeeded: a retry of its success gets `409 idempotency_reply_withheld`, so read the resource or send a new key.
      */
     idempotencyKey?: string;
 }
@@ -93,7 +93,7 @@ export interface CloseSupportTicketRequest {
      */
     ticketId: string;
     /**
-     * A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.
+     * A unique key for this request. A retry with the same key, path, query and body returns the first response instead of acting again; keys last 24 hours. A route whose success carries a secret, such as a credential or a claim code, keeps only that it succeeded: a retry of its success gets `409 idempotency_reply_withheld`, so read the resource or send a new key.
      */
     idempotencyKey?: string;
 }
@@ -157,7 +157,7 @@ export interface OpenSupportTicketOperationRequest {
      */
     openSupportTicketRequest: OpenSupportTicketRequest;
     /**
-     * A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.
+     * A unique key for this request. A retry with the same key, path, query and body returns the first response instead of acting again; keys last 24 hours. A route whose success carries a secret, such as a credential or a claim code, keeps only that it succeeded: a retry of its success gets `409 idempotency_reply_withheld`, so read the resource or send a new key.
      */
     idempotencyKey?: string;
 }
@@ -172,7 +172,7 @@ export interface SubscribeKnownProblemRequest {
      */
     knownProblemId: string;
     /**
-     * A unique key for this request. A retry with the same key and body returns the first response instead of acting again; keys last 24 hours.
+     * A unique key for this request. A retry with the same key, path, query and body returns the first response instead of acting again; keys last 24 hours. A route whose success carries a secret, such as a credential or a claim code, keeps only that it succeeded: a retry of its success gets `409 idempotency_reply_withheld`, so read the resource or send a new key.
      */
     idempotencyKey?: string;
 }
