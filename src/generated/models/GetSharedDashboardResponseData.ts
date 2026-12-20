@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * Qualithm Platform API
- * Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page. A list several zones hold may come back partial: it then names the zones it misses in `unavailableZones`.  A request body with a field the endpoint doesn\'t define is refused with 400 `bad_request`, naming the field.  ## IDs  Every ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone\'s name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.  | Kind | Code | Zoned | Old prefix | | ---- | ---- | ----- | ---------- | | account | `acc` | No |  | | API token | `tok` | No |  | | audit event | `aud` | No | `evt_` | | billing adjustment | `adj` | No |  | | data-access grant | `dag` | No |  | | device authority | `dca` | No | `auth_` | | automation | `aut` | Yes |  | | campaign | `cmp` | No | `cmpn_` | | capability | `cap` | Yes |  | | command | `cmd` | Yes |  | | credential | `crd` | Yes | `cred_` | | dashboard | `dsh` | Yes | `dash_` | | dashboard share link | `shr` | Yes |  | | device | `dvc` | Yes | `dev_` | | email dispatch | `eml` | No |  | | claim code | `enr` | Yes |  | | invite | `ivt` | No |  | | invoice | `inv` | No |  | | known problem | `kpb` | No |  | | known problem subscription | `kps` | No |  | | legal document | `lgl` | No | `doc_` | | member | `mbr` | No | `mem_` | | OAuth authorization code | `oac` | No |  | | OAuth grant | `ogr` | No |  | | OAuth token | `oat` | No | `otk_` | | one-time code | `otc` | No | `otp_` | | overage report | `ovr` | No |  | | team plan | `pln` | No | `plan_` | | push dispatch | `psh` | No |  | | push subscription | `psb` | No | `sub_` | | automation run | `run` | Yes |  | | scope | `scp` | Yes | `spc_` | | session | `ses` | No |  | | SLA credit | `slc` | No |  | | support ticket message | `tkm` | No |  | | support ticket | `tkt` | No |  | | stats digest | `dig` | No | `dgst_` | | Polar event | `pev` | No |  | | team | `tem` | No | `tm_` | | team event | `tev` | No |  | | uptime record | `upt` | No |  | | usage rollup | `usg` | No | `use_` | | team preference | `wks` | No |  |
+ * Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page. A list several zones hold may come back partial: it then names the zones it misses in `unavailableZones`.  A request body with a field the endpoint doesn\'t define is refused with 400 `bad_request`, naming the field.  ## IDs  Every ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone\'s name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.  | Kind | Code | Zoned | Old prefix | | ---- | ---- | ----- | ---------- | | account | `acc` | No |  | | API token | `tok` | No |  | | audit event | `aud` | No | `evt_` | | billing adjustment | `adj` | No |  | | data-access grant | `dag` | No |  | | device authority | `dca` | No | `auth_` | | automation | `aut` | Yes |  | | campaign | `cmp` | No | `cmpn_` | | capability | `cap` | Yes |  | | command | `cmd` | Yes |  | | credential | `crd` | Yes | `cred_` | | dashboard | `dsh` | Yes | `dash_` | | dashboard share link | `shr` | Yes |  | | device | `dvc` | Yes | `dev_` | | email dispatch | `eml` | No |  | | claim code | `enr` | Yes |  | | invite | `ivt` | No |  | | invoice | `inv` | No |  | | known problem | `kpb` | No |  | | known problem subscription | `kps` | No |  | | legal document | `lgl` | No | `doc_` | | member | `mbr` | No | `mem_` | | OAuth authorization code | `oac` | No |  | | OAuth grant | `ogr` | No |  | | OAuth token | `oat` | No | `otk_` | | one-time code | `otc` | No | `otp_` | | overage report | `ovr` | No |  | | team plan | `pln` | No | `plan_` | | price version move | `pvm` | No |  | | push dispatch | `psh` | No |  | | push subscription | `psb` | No | `sub_` | | automation run | `run` | Yes |  | | scope | `scp` | Yes | `spc_` | | session | `ses` | No |  | | SLA credit | `slc` | No |  | | support ticket message | `tkm` | No |  | | support ticket | `tkt` | No |  | | stats digest | `dig` | No | `dgst_` | | Polar event | `pev` | No |  | | team | `tem` | No | `tm_` | | team event | `tev` | No |  | | uptime record | `upt` | No |  | | usage rollup | `usg` | No | `use_` | | team preference | `wks` | No |  |
  *
  * The version of the OpenAPI document: 1
  * 
@@ -13,13 +13,13 @@
  */
 
 import { mapValues } from '../runtime.js';
-import type { DashboardWidget } from './DashboardWidget.js';
+import type { GetSharedDashboardResponseDataWidgetsInner } from './GetSharedDashboardResponseDataWidgetsInner.js';
 import {
-    DashboardWidgetFromJSON,
-    DashboardWidgetFromJSONTyped,
-    DashboardWidgetToJSON,
-    DashboardWidgetToJSONTyped,
-} from './DashboardWidget.js';
+    GetSharedDashboardResponseDataWidgetsInnerFromJSON,
+    GetSharedDashboardResponseDataWidgetsInnerFromJSONTyped,
+    GetSharedDashboardResponseDataWidgetsInnerToJSON,
+    GetSharedDashboardResponseDataWidgetsInnerToJSONTyped,
+} from './GetSharedDashboardResponseDataWidgetsInner.js';
 
 /**
  * 
@@ -34,7 +34,7 @@ export interface GetSharedDashboardResponseData {
     /**
      * 
      */
-    widgets: Array<DashboardWidget>;
+    widgets: Array<GetSharedDashboardResponseDataWidgetsInner>;
 }
 
 /**
@@ -57,7 +57,7 @@ export function GetSharedDashboardResponseDataFromJSONTyped(json: any, ignoreDis
     return {
         
         'name': json['name'],
-        'widgets': ((json['widgets'] as Array<any>).map(DashboardWidgetFromJSON)),
+        'widgets': ((json['widgets'] as Array<any>).map(GetSharedDashboardResponseDataWidgetsInnerFromJSON)),
     };
 }
 
@@ -73,7 +73,7 @@ export function GetSharedDashboardResponseDataToJSONTyped(value?: GetSharedDashb
     return {
         
         'name': value['name'],
-        'widgets': ((value['widgets'] as Array<any>).map(DashboardWidgetToJSON)),
+        'widgets': ((value['widgets'] as Array<any>).map(GetSharedDashboardResponseDataWidgetsInnerToJSON)),
     };
 }
 
