@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
@@ -5,7 +7,8 @@ import {
   DevicesApi,
   HealthApi,
   PlatformClient,
-  PlatformError
+  PlatformError,
+  platformErrorCodes
 } from "../../index.js"
 
 type Call = { url: string; init: RequestInit }
@@ -133,6 +136,17 @@ describe("PlatformError", () => {
   it("carries a specific outcome code it knows", async () => {
     const error = await failure(403, { message: "team needs another owner", code: "last_owner" })
     expect(error.code).toBe("last_owner")
+  })
+
+  it("knows every code in the synced spec", () => {
+    const spec = JSON.parse(
+      readFileSync(new URL("../../../openapi.json", import.meta.url), "utf8")
+    ) as { components: { schemas: { ApiErrorCode: { "x-extensible-enum": string[] } } } }
+    const codes = spec.components.schemas.ApiErrorCode["x-extensible-enum"]
+    const known = new Set<string>(platformErrorCodes)
+
+    expect(codes.length).toBeGreaterThan(0)
+    expect(codes.filter((code) => !known.has(code))).toEqual([])
   })
 
   it("decodes a code this version doesn't know to unknown", async () => {
