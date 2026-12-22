@@ -4366,7 +4366,7 @@
             "name": "tag",
             "in": "query",
             "required": false,
-            "description": "Only capabilities tagged this, or on a device tagged this",
+            "description": "Only capabilities tagged this, or on a device tagged this; a blank one is refused",
             "schema": {
               "type": "string"
             }
@@ -4375,7 +4375,7 @@
             "name": "key",
             "in": "query",
             "required": false,
-            "description": "Only capabilities with this key",
+            "description": "Only capabilities with this key; a blank one is refused",
             "schema": {
               "type": "string"
             }
@@ -10596,7 +10596,8 @@
           "gone",
           "authority_limit",
           "event_streams_limited",
-          "idempotency_reply_withheld"
+          "idempotency_reply_withheld",
+          "billing_shared"
         ],
         "description": "A stable machine code. Branch on it, never on `message`; decode an unknown value to a fallback."
       },
