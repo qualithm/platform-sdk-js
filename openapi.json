@@ -9007,7 +9007,7 @@
         "operationId": "createWebhookDelivery",
         "x-qualithm-audience": "management",
         "summary": "Send a failed webhook step again",
-        "description": "Sends the same body with the same `webhook-id` to the step's current URL, on a fresh retry schedule. The step is `pending` until the delivery settles. A failed delivery can be sent again for 7 days; after that the answer is `gone`.",
+        "description": "Sends the same body with the same `webhook-id` to the step's current URL, on a fresh retry schedule. The step is `pending` until the delivery settles. A failed delivery can be sent again for 7 days. A team can have 2,000 failed deliveries kept; while it does, another that fails is not kept. The answer for one that is no longer kept, or never was, is `gone`.",
         "tags": [
           "Automations"
         ],
@@ -10438,7 +10438,7 @@
         "operationId": "receiveAutomationWebhook",
         "x-qualithm-audience": "management",
         "summary": "An automation's outbound-webhook step",
-        "description": "What an automation's outbound-webhook step POSTs to its URL. Verify `webhook-signature` with any Standard Webhooks library, against the raw body, before acting on it.\n\nDelivery is at least once: up to 8 attempts within 24 h, the first at once and each later one after 10 s, 1 min, 5 min, 30 min, 2 h, 6 h, 12 h, each spread by up to a fifth either way. A timeout, a connection failure, 408, 429 and any 5xx are retried; a longer `Retry-After` is honoured. Any other answer ends the delivery. A failed step can be sent again with createWebhookDelivery, with the same `webhook-id`, so drop an id you have already processed.",
+        "description": "What an automation's outbound-webhook step POSTs to its URL. Verify `webhook-signature` with any Standard Webhooks library, against the raw body, before acting on it.\n\nDelivery is at least once: up to 8 attempts within 24 h, the first at once and each later one after 10 s, 1 min, 5 min, 30 min, 2 h, 6 h, 12 h, each spread by up to a fifth either way. A timeout, a connection failure, 408, 429 and any 5xx are retried; a longer `Retry-After` is honoured. Any other answer ends the delivery. A failed step can be sent again with createWebhookDelivery, with the same `webhook-id`, so drop an id you have already processed.\n\nThe body is at most 32 KiB. A step whose body would be larger fails without an attempt.",
         "tags": [
           "Automations"
         ],
