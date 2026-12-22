@@ -62,7 +62,8 @@ export const platformErrorCodes = [
   "gone",
   "authority_limit",
   "event_streams_limited",
-  "idempotency_reply_withheld"
+  "idempotency_reply_withheld",
+  "billing_shared"
 ] as const
 
 /** A code from {@link platformErrorCodes}, or `unknown` for one this client version doesn't know. */
