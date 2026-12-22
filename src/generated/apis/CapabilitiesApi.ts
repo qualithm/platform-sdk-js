@@ -53,11 +53,11 @@ export interface ListCapabilitiesRequest {
      */
     type?: ListCapabilitiesTypeEnum;
     /**
-     * Only capabilities tagged this, or on a device tagged this
+     * Only capabilities tagged this, or on a device tagged this; a blank one is refused
      */
     tag?: string;
     /**
-     * Only capabilities with this key
+     * Only capabilities with this key; a blank one is refused
      */
     key?: string;
     /**
