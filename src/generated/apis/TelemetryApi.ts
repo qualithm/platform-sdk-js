@@ -58,7 +58,7 @@ export interface ListTelemetryRequest {
      */
     agg?: ListTelemetryAggEnum;
     /**
-     * `locf` carries the last observation forward across empty buckets. Omit it to leave them empty.
+     * `locf` fills empty buckets: `count` and `sum` with 0, and `avg`, `min`, `max` and `last` with the last value before them. `delta` and `rate` stay null. Omit it to leave empty buckets out.
      */
     fill?: ListTelemetryFillEnum;
     /**
