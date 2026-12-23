@@ -5,6 +5,508 @@
     "version": "1",
     "description": "Every response is a JSON envelope: `data` on success, `message` and a stable `code` on error. A list returns `items` and `nextCursor`: pass `nextCursor` as `cursor` to read the next page. A list several zones hold may come back partial: it then names the zones it misses in `unavailableZones`.\n\nA request body with a field the endpoint doesn't define is refused with 400 `bad_request`, naming the field.\n\n## IDs\n\nEvery ID is `<kind>_[<zone>_]<ULID>`: a three-letter kind, then the zone code when the record belongs to one zone, then a ULID. A zone code is the zone's name without hyphens, so `de-fra-a` is `defraa`: `dvc_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W`. IDs issued before these kinds keep their old prefix and no zone, and stay valid.\n\n| Kind | Code | Zoned | Old prefix |\n| ---- | ---- | ----- | ---------- |\n| account | `acc` | No |  |\n| API token | `tok` | No |  |\n| audit event | `aud` | No | `evt_` |\n| billing adjustment | `adj` | No |  |\n| data-access grant | `dag` | No |  |\n| device authority | `dca` | No | `auth_` |\n| automation | `aut` | Yes |  |\n| campaign | `cmp` | No | `cmpn_` |\n| capability | `cap` | Yes |  |\n| command | `cmd` | Yes |  |\n| credential | `crd` | Yes | `cred_` |\n| dashboard | `dsh` | Yes | `dash_` |\n| dashboard share link | `shr` | Yes |  |\n| device | `dvc` | Yes | `dev_` |\n| email dispatch | `eml` | No |  |\n| claim code | `enr` | Yes |  |\n| invite | `ivt` | No |  |\n| invoice | `inv` | No |  |\n| known problem | `kpb` | No |  |\n| known problem subscription | `kps` | No |  |\n| legal document | `lgl` | No | `doc_` |\n| member | `mbr` | No | `mem_` |\n| OAuth authorization code | `oac` | No |  |\n| OAuth grant | `ogr` | No |  |\n| OAuth token | `oat` | No | `otk_` |\n| one-time code | `otc` | No | `otp_` |\n| overage report | `ovr` | No |  |\n| team plan | `pln` | No | `plan_` |\n| price version move | `pvm` | No |  |\n| push dispatch | `psh` | No |  |\n| push subscription | `psb` | No | `sub_` |\n| automation run | `run` | Yes |  |\n| scope | `scp` | Yes | `spc_` |\n| session | `ses` | No |  |\n| SLA credit | `slc` | No |  |\n| support ticket message | `tkm` | No |  |\n| support ticket | `tkt` | No |  |\n| stats digest | `dig` | No | `dgst_` |\n| Polar event | `pev` | No |  |\n| team | `tem` | No | `tm_` |\n| team event | `tev` | No |  |\n| uptime record | `upt` | No |  |\n| usage rollup | `usg` | No | `use_` |\n| team preference | `wks` | No |  |"
   },
+  "x-qualithm-limits": [
+    {
+      "id": "http.standard",
+      "kind": "rate",
+      "name": "API requests",
+      "value": {
+        "max": 100,
+        "per": "minute"
+      },
+      "appliesTo": "One client address, on each endpoint without a lower limit of its own",
+      "exceeded": "`429` with `rate_limited`"
+    },
+    {
+      "id": "http.sensitive",
+      "kind": "rate",
+      "name": "Sensitive API requests",
+      "value": {
+        "max": 10,
+        "per": "minute"
+      },
+      "appliesTo": "One client address or account, on each endpoint that creates credentials, sends invites, changes billing or opens support tickets, and a few others",
+      "exceeded": "`429` with `rate_limited`"
+    },
+    {
+      "id": "http.webhook",
+      "kind": "rate",
+      "name": "Webhook triggers and shared dashboard reads",
+      "value": {
+        "max": 300,
+        "per": "minute"
+      },
+      "appliesTo": "One client address, on each endpoint",
+      "exceeded": "`429` with `rate_limited`"
+    },
+    {
+      "id": "device.renewals",
+      "kind": "rate",
+      "name": "Credential renewals",
+      "value": {
+        "max": 5,
+        "per": "hour"
+      },
+      "appliesTo": "One device",
+      "exceeded": "`429` with `rate_limited`"
+    },
+    {
+      "id": "invites.hour",
+      "kind": "rate",
+      "name": "Invite emails sent",
+      "value": {
+        "max": 50,
+        "per": "hour"
+      },
+      "appliesTo": "One team, and one account across its teams",
+      "exceeded": "`429` with `rate_limited`"
+    },
+    {
+      "id": "invites.address",
+      "kind": "rate",
+      "name": "Invite emails received",
+      "value": {
+        "max": 10,
+        "per": "day"
+      },
+      "appliesTo": "One email address, from every team",
+      "exceeded": "`429` with `rate_limited`"
+    },
+    {
+      "id": "account.teamCreates",
+      "kind": "rate",
+      "name": "Teams created",
+      "value": {
+        "max": 10,
+        "per": "day"
+      },
+      "appliesTo": "One account",
+      "exceeded": "`429` with `rate_limited`"
+    },
+    {
+      "id": "team.reads",
+      "kind": "rate",
+      "name": "Team reads",
+      "value": {
+        "burst": 500,
+        "perSecond": 50
+      },
+      "appliesTo": "One team's `GET` requests, from every address and token together",
+      "exceeded": "`429` with `team_read_limited`"
+    },
+    {
+      "id": "team.writes",
+      "kind": "rate",
+      "name": "Team writes",
+      "value": {
+        "burst": 100,
+        "perSecond": 20
+      },
+      "appliesTo": "One team's other requests, from every address and token together",
+      "exceeded": "`429` with `team_write_limited`"
+    },
+    {
+      "id": "mqtt.connect",
+      "kind": "rate",
+      "name": "MQTT connections",
+      "value": {
+        "burst": 5,
+        "perSecond": 1
+      },
+      "appliesTo": "One client address",
+      "exceeded": "CONNACK `0x9F` Connection rate exceeded"
+    },
+    {
+      "id": "mqtt.publish",
+      "kind": "rate",
+      "name": "MQTT publishes",
+      "value": {
+        "burst": 60,
+        "perSecond": 20
+      },
+      "appliesTo": "One device; a batch counts once",
+      "exceeded": "The publish is dropped, with PUBACK `0x97` Quota exceeded at QoS 1"
+    },
+    {
+      "id": "team.readings",
+      "kind": "rate",
+      "name": "Team readings",
+      "value": {
+        "burst": 5000,
+        "perSecond": 1000
+      },
+      "appliesTo": "One team's devices together; a batch counts each reading",
+      "exceeded": "The publish is dropped, with PUBACK `0x97` Quota exceeded at QoS 1"
+    },
+    {
+      "id": "http.body",
+      "kind": "size",
+      "name": "API request body",
+      "value": {
+        "max": 1048576,
+        "unit": "bytes"
+      },
+      "appliesTo": "One request",
+      "exceeded": "`413` with `payload_too_large`"
+    },
+    {
+      "id": "mqtt.payload",
+      "kind": "size",
+      "name": "Event payload",
+      "value": {
+        "max": 131072,
+        "unit": "bytes"
+      },
+      "appliesTo": "One MQTT publish",
+      "exceeded": "DISCONNECT `0x95` Packet too large"
+    },
+    {
+      "id": "telemetry.metrics",
+      "kind": "size",
+      "name": "Metrics in a reading",
+      "value": {
+        "max": 64,
+        "unit": "metrics"
+      },
+      "appliesTo": "One reading",
+      "exceeded": "The publish is dropped, with PUBACK `0x99` Payload format invalid at QoS 1"
+    },
+    {
+      "id": "telemetry.metricName",
+      "kind": "size",
+      "name": "Metric name",
+      "value": {
+        "max": 64,
+        "unit": "characters"
+      },
+      "appliesTo": "One metric",
+      "exceeded": "The publish is dropped, with PUBACK `0x99` Payload format invalid at QoS 1"
+    },
+    {
+      "id": "telemetry.batch",
+      "kind": "size",
+      "name": "Readings in a batch",
+      "value": {
+        "max": 100,
+        "unit": "readings"
+      },
+      "appliesTo": "One MQTT publish",
+      "exceeded": "The publish is dropped, with PUBACK `0x99` Payload format invalid at QoS 1"
+    },
+    {
+      "id": "device.manifest",
+      "kind": "size",
+      "name": "Capabilities manifest",
+      "value": {
+        "max": 16384,
+        "unit": "bytes"
+      },
+      "appliesTo": "One MQTT publish",
+      "exceeded": "The publish is dropped, with PUBACK `0x99` Payload format invalid at QoS 1"
+    },
+    {
+      "id": "device.tags",
+      "kind": "size",
+      "name": "Tags on a device or capability",
+      "value": {
+        "max": 32,
+        "unit": "tags"
+      },
+      "appliesTo": "One device or capability",
+      "exceeded": "`400` with `bad_request`"
+    },
+    {
+      "id": "device.tagLength",
+      "kind": "size",
+      "name": "Tag",
+      "value": {
+        "max": 64,
+        "unit": "characters"
+      },
+      "appliesTo": "One tag",
+      "exceeded": "`400` with `bad_request`"
+    },
+    {
+      "id": "dashboard.widgets",
+      "kind": "size",
+      "name": "Widgets on a dashboard",
+      "value": {
+        "max": 100,
+        "unit": "widgets"
+      },
+      "appliesTo": "One dashboard",
+      "exceeded": "`400` with `bad_request`"
+    },
+    {
+      "id": "dashboard.payload",
+      "kind": "size",
+      "name": "Dashboard",
+      "value": {
+        "max": 65536,
+        "unit": "bytes"
+      },
+      "appliesTo": "One dashboard's widgets, as JSON",
+      "exceeded": "`400` with `bad_request`"
+    },
+    {
+      "id": "automation.steps",
+      "kind": "size",
+      "name": "Steps in an automation",
+      "value": {
+        "max": 20,
+        "unit": "steps"
+      },
+      "appliesTo": "One automation",
+      "exceeded": "`400` with `bad_request`"
+    },
+    {
+      "id": "invites.batch",
+      "kind": "size",
+      "name": "Addresses in an invite",
+      "value": {
+        "max": 20,
+        "unit": "addresses"
+      },
+      "appliesTo": "One request",
+      "exceeded": "`400` with `bad_request`"
+    },
+    {
+      "id": "telemetry.buckets",
+      "kind": "size",
+      "name": "Buckets in a telemetry query",
+      "value": {
+        "max": 5000,
+        "unit": "buckets"
+      },
+      "appliesTo": "One query's time range, and its page",
+      "exceeded": "`400` with `bad_request`"
+    },
+    {
+      "id": "http.page",
+      "kind": "size",
+      "name": "Items in a page",
+      "value": {
+        "max": 100,
+        "unit": "items",
+        "default": 50
+      },
+      "appliesTo": "One page of any other list",
+      "exceeded": "`400` with `bad_request`"
+    },
+    {
+      "id": "team.connectedDevices",
+      "kind": "count",
+      "name": "Devices connected at once",
+      "value": {
+        "byPlan": {
+          "free": 100,
+          "plus": null,
+          "pro": null,
+          "max": null
+        },
+        "unit": "devices"
+      },
+      "appliesTo": "One team",
+      "exceeded": "New connections get CONNACK `0x97` Quota exceeded; connected devices stay connected"
+    },
+    {
+      "id": "team.devices",
+      "kind": "count",
+      "name": "Devices",
+      "value": {
+        "byPlan": {
+          "free": 1000,
+          "plus": 100000,
+          "pro": 100000,
+          "max": 100000
+        },
+        "unit": "devices"
+      },
+      "appliesTo": "One team, parked devices included",
+      "exceeded": "`409` with `device_limit`"
+    },
+    {
+      "id": "device.idle",
+      "kind": "count",
+      "name": "Days idle before a device is parked",
+      "value": {
+        "byPlan": {
+          "free": 30,
+          "plus": 30,
+          "pro": 30,
+          "max": 30
+        },
+        "unit": "days"
+      },
+      "appliesTo": "One device",
+      "exceeded": "The device is parked. It unparks when it next connects to its zone's gateway with a valid credential"
+    },
+    {
+      "id": "team.dashboards",
+      "kind": "count",
+      "name": "Dashboards",
+      "value": {
+        "max": 1000,
+        "unit": "dashboards"
+      },
+      "appliesTo": "One team in one zone",
+      "exceeded": "`409` with `dashboard_limit`"
+    },
+    {
+      "id": "team.automations",
+      "kind": "count",
+      "name": "Automations",
+      "value": {
+        "max": 1000,
+        "unit": "automations"
+      },
+      "appliesTo": "One team in one zone",
+      "exceeded": "`409` with `automation_limit`"
+    },
+    {
+      "id": "team.scopes",
+      "kind": "count",
+      "name": "Scopes",
+      "value": {
+        "max": 1000,
+        "unit": "scopes"
+      },
+      "appliesTo": "One team",
+      "exceeded": "`409` with `scope_limit`"
+    },
+    {
+      "id": "scope.depth",
+      "kind": "count",
+      "name": "Scope depth",
+      "value": {
+        "max": 16,
+        "unit": "levels"
+      },
+      "appliesTo": "One scope and the scopes above it",
+      "exceeded": "`409` with `scope_too_deep`"
+    },
+    {
+      "id": "team.authorities",
+      "kind": "count",
+      "name": "Certificate authorities",
+      "value": {
+        "max": 20,
+        "unit": "authorities"
+      },
+      "appliesTo": "One team's active authorities",
+      "exceeded": "`409` with `authority_limit`"
+    },
+    {
+      "id": "team.claimCodes",
+      "kind": "count",
+      "name": "Claim codes",
+      "value": {
+        "max": 1000,
+        "unit": "claim codes"
+      },
+      "appliesTo": "One team's pending codes in one zone",
+      "exceeded": "`409` with `enrollment_limit`"
+    },
+    {
+      "id": "account.apiTokens",
+      "kind": "count",
+      "name": "API tokens",
+      "value": {
+        "max": 50,
+        "unit": "tokens"
+      },
+      "appliesTo": "One account's live tokens in one team",
+      "exceeded": "`409` with `api_token_limit`"
+    },
+    {
+      "id": "account.freeTeams",
+      "kind": "count",
+      "name": "Free teams",
+      "value": {
+        "max": 3,
+        "unit": "teams"
+      },
+      "appliesTo": "The teams one account owns",
+      "exceeded": "`409` with `team_limit`"
+    },
+    {
+      "id": "account.eventStreams",
+      "kind": "count",
+      "name": "Event streams for an account",
+      "value": {
+        "max": 10,
+        "unit": "streams"
+      },
+      "appliesTo": "One account's open streams on each server",
+      "exceeded": "`429` with `event_streams_limited`"
+    },
+    {
+      "id": "team.eventStreams",
+      "kind": "count",
+      "name": "Event streams for a team",
+      "value": {
+        "max": 100,
+        "unit": "streams"
+      },
+      "appliesTo": "One team's open streams on each server",
+      "exceeded": "`429` with `event_streams_limited`"
+    },
+    {
+      "id": "device.tokens",
+      "kind": "count",
+      "name": "Token credentials",
+      "value": {
+        "max": 10,
+        "unit": "credentials"
+      },
+      "appliesTo": "One device's live tokens",
+      "exceeded": "`409` with `conflict`"
+    },
+    {
+      "id": "device.commandsWaiting",
+      "kind": "count",
+      "name": "Commands waiting for a device",
+      "value": {
+        "max": 8,
+        "unit": "commands"
+      },
+      "appliesTo": "One offline device",
+      "exceeded": "A newer command fails at once"
+    },
+    {
+      "id": "mqtt.commandFilters",
+      "kind": "count",
+      "name": "`command/<key>` subscriptions",
+      "value": {
+        "max": 64,
+        "unit": "subscriptions"
+      },
+      "appliesTo": "One MQTT session; `command/#` is always accepted",
+      "exceeded": "SUBACK `0x97` Quota exceeded"
+    },
+    {
+      "id": "mqtt.unacknowledged",
+      "kind": "count",
+      "name": "Unacknowledged publishes",
+      "value": {
+        "max": 1024,
+        "unit": "publishes"
+      },
+      "appliesTo": "One MQTT session's QoS 1 and QoS 2 publishes",
+      "exceeded": "DISCONNECT `0x93` Receive Maximum exceeded"
+    },
+    {
+      "id": "share.streams",
+      "kind": "count",
+      "name": "Event streams for a shared dashboard",
+      "value": {
+        "max": 20,
+        "unit": "streams"
+      },
+      "appliesTo": "One link's open streams",
+      "exceeded": "`429` with `share_streams_limited`"
+    }
+  ],
   "paths": {
     "/v1/teams/{teamId}/api-tokens/{tokenId}": {
       "delete": {
