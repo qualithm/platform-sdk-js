@@ -35,6 +35,10 @@ export interface DashboardShare {
      * UTC time, RFC 3339
      */
     createdAt: Date;
+    /**
+     * The sites allowed to embed the dashboard; empty for none
+     */
+    embedOrigins: Array<string>;
 }
 
 /**
@@ -45,6 +49,7 @@ export function instanceOfDashboardShare(value: object): value is DashboardShare
     if (!('dashboardId' in value) || value['dashboardId'] === undefined) return false;
     if (!('createdBy' in value) || value['createdBy'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
+    if (!('embedOrigins' in value) || value['embedOrigins'] === undefined) return false;
     return true;
 }
 
@@ -62,6 +67,7 @@ export function DashboardShareFromJSONTyped(json: any, ignoreDiscriminator: bool
         'dashboardId': json['dashboardId'],
         'createdBy': json['createdBy'],
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
+        'embedOrigins': json['embedOrigins'],
     };
 }
 
@@ -80,6 +86,7 @@ export function DashboardShareToJSONTyped(value?: DashboardShare | null, ignoreD
         'dashboardId': value['dashboardId'],
         'createdBy': value['createdBy'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
+        'embedOrigins': value['embedOrigins'],
     };
 }
 

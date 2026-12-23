@@ -1723,6 +1723,124 @@
           }
         }
       },
+      "patch": {
+        "operationId": "updateDashboardShare",
+        "x-qualithm-audience": "management",
+        "summary": "Set the sites that may embed a shared dashboard",
+        "description": "Replaces the list on the live share link. An empty list stops every site from embedding it; the link itself keeps working.",
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "x-qualithm-permission": "dashboard.write",
+        "x-qualithm-roles": [
+          "owner",
+          "manager"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "description": "The team the request acts on",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:tem_|tm_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "tem_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          },
+          {
+            "name": "dashboardId",
+            "in": "path",
+            "required": true,
+            "description": "A dashboard ID: `dsh_<zone>_…`; also accepts the legacy `dash_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:dsh_(?:defraa|sgsina|usnyca)_|dsh_|dash_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "dsh_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDashboardShareRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Set the sites that may embed a shared dashboard",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateDashboardShareResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      },
       "delete": {
         "operationId": "deleteDashboardShare",
         "x-qualithm-audience": "management",
@@ -3371,7 +3489,7 @@
         "operationId": "deleteTeam",
         "x-qualithm-audience": "management",
         "summary": "Delete the team with its scopes, devices and memberships",
-        "description": "Every device credential of the team is revoked, and its devices' live sessions end. A paid plan's subscription ends at once, with no refund for the period already paid; when billing can't end it, the team is not deleted and the call fails with `failed_dependency` (424), so it can be retried.",
+        "description": "Every API token and device credential of the team is revoked, its devices' live sessions end, and its automations, webhook triggers and pending enrollments stop in every zone. A paid plan's subscription ends at once, with no refund for the period already paid; when billing can't end it, the team is not deleted and the call fails with `failed_dependency` (424), so it can be retried.",
         "tags": [
           "Teams"
         ],
@@ -7875,6 +7993,84 @@
         }
       }
     },
+    "/v1/shared/embeds/{shareId}": {
+      "get": {
+        "operationId": "getSharedEmbed",
+        "x-qualithm-audience": "management",
+        "summary": "Read which sites may embed a shared dashboard",
+        "description": "Answers `share_not_found` alike for an unknown or revoked link, one no site may embed and a team whose plan doesn't include embedding.",
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "shareId",
+            "in": "path",
+            "required": true,
+            "description": "A dashboard share link ID: `shr_<zone>_…`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:shr_(?:defraa|sgsina|usnyca)_|shr_)[0-9A-HJKMNP-TV-Z]{26}$",
+              "example": "shr_defraa_01JAYQ4T7Z9K3M5N8P2R6S0V1W"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read which sites may embed a shared dashboard",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSharedEmbedResponse"
+                }
+              }
+            },
+            "headers": {
+              "Request-Id": {
+                "description": "This request's id, also in error bodies as `requestId`; quote it when asking for help",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF draft-7: `limit=<n>, remaining=<n>, reset=<seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF draft-7: `<limit>;w=<window seconds>`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/BackendUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
     "/v1/known-problems": {
       "get": {
         "operationId": "listKnownProblems",
@@ -11086,6 +11282,7 @@
           "payload_too_large",
           "role_needs_plan",
           "share_needs_plan",
+          "embed_needs_plan",
           "share_not_found",
           "share_streams_limited",
           "zone_timeout",
@@ -13645,13 +13842,21 @@
             "format": "date-time",
             "description": "UTC time, RFC 3339",
             "example": "2026-10-26T09:30:00.000Z"
+          },
+          "embedOrigins": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The sites allowed to embed the dashboard; empty for none"
           }
         },
         "required": [
           "id",
           "dashboardId",
           "createdBy",
-          "createdAt"
+          "createdAt",
+          "embedOrigins"
         ]
       },
       "CreatedDashboardShare": {
@@ -13675,6 +13880,13 @@
             "description": "UTC time, RFC 3339",
             "example": "2026-10-26T09:30:00.000Z"
           },
+          "embedOrigins": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The sites allowed to embed the dashboard; empty for none"
+          },
           "token": {
             "type": "string",
             "description": "The share token, sent as `Authorization: Share <token>`; shown once, never retrievable again"
@@ -13684,6 +13896,7 @@
           "id",
           "dashboardId",
           "createdAt",
+          "embedOrigins",
           "token"
         ]
       },
@@ -17103,6 +17316,29 @@
         ],
         "description": "The `automation.run` event: `event` is its SSE `event:` field, `data` its `data:` field as JSON."
       },
+      "GetSharedEmbedResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "origins": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The sites, such as `https://example.com`"
+              }
+            },
+            "required": [
+              "origins"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "ListKnownProblemsResponse": {
         "type": "object",
         "properties": {
@@ -17408,6 +17644,34 @@
             ]
           }
         }
+      },
+      "UpdateDashboardShareResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DashboardShare"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "UpdateDashboardShareRequest": {
+        "type": "object",
+        "properties": {
+          "embedOrigins": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "description": "The sites allowed to embed the dashboard, replacing the list; empty for none. Each is one exact site, such as `https://www.example.com`, with no path or wildcard; `http` only for `localhost`"
+          }
+        },
+        "required": [
+          "embedOrigins"
+        ]
       },
       "UpdateDeviceRequest": {
         "type": "object",
