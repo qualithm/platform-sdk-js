@@ -10569,6 +10569,7 @@
           "invite_expired",
           "invite_email_mismatch",
           "email_disposable",
+          "team_read_limited",
           "team_write_limited",
           "invoice_billing_details_missing",
           "invoice_unpaid",
