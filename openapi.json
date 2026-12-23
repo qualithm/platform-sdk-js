@@ -8539,7 +8539,7 @@
             "name": "fill",
             "in": "query",
             "required": false,
-            "description": "`locf` carries the last observation forward across empty buckets. Omit it to leave them empty.",
+            "description": "`locf` fills empty buckets: `count` and `sum` with 0, and `avg`, `min`, `max` and `last` with the last value before them. `delta` and `rate` stay null. Omit it to leave empty buckets out.",
             "schema": {
               "type": "string",
               "enum": [
