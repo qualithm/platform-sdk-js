@@ -50,6 +50,7 @@ export const platformErrorCodes = [
   "payload_too_large",
   "role_needs_plan",
   "share_needs_plan",
+  "embed_needs_plan",
   "share_not_found",
   "share_streams_limited",
   "zone_timeout",
