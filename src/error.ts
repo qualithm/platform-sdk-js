@@ -36,6 +36,7 @@ export const platformErrorCodes = [
   "invite_email_mismatch",
   "email_disposable",
   "team_write_limited",
+  "team_read_limited",
   "invoice_billing_details_missing",
   "invoice_unpaid",
   "method_not_allowed",
