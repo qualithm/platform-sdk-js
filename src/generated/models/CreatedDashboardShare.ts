@@ -32,6 +32,10 @@ export interface CreatedDashboardShare {
      */
     createdAt: Date;
     /**
+     * The sites allowed to embed the dashboard; empty for none
+     */
+    embedOrigins: Array<string>;
+    /**
      * The share token, sent as `Authorization: Share <token>`; shown once, never retrievable again
      */
     token: string;
@@ -44,6 +48,7 @@ export function instanceOfCreatedDashboardShare(value: object): value is Created
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('dashboardId' in value) || value['dashboardId'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
+    if (!('embedOrigins' in value) || value['embedOrigins'] === undefined) return false;
     if (!('token' in value) || value['token'] === undefined) return false;
     return true;
 }
@@ -61,6 +66,7 @@ export function CreatedDashboardShareFromJSONTyped(json: any, ignoreDiscriminato
         'id': json['id'],
         'dashboardId': json['dashboardId'],
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
+        'embedOrigins': json['embedOrigins'],
         'token': json['token'],
     };
 }
@@ -79,6 +85,7 @@ export function CreatedDashboardShareToJSONTyped(value?: CreatedDashboardShare |
         'id': value['id'],
         'dashboardId': value['dashboardId'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
+        'embedOrigins': value['embedOrigins'],
         'token': value['token'],
     };
 }

@@ -64,6 +64,11 @@ import {
     GetSharedDashboardValuesResponseToJSON,
 } from '../models/GetSharedDashboardValuesResponse.js';
 import {
+    type GetSharedEmbedResponse,
+    GetSharedEmbedResponseFromJSON,
+    GetSharedEmbedResponseToJSON,
+} from '../models/GetSharedEmbedResponse.js';
+import {
     type ListDashboardsResponse,
     ListDashboardsResponseFromJSON,
     ListDashboardsResponseToJSON,
@@ -83,6 +88,16 @@ import {
     UpdateDashboardResponseFromJSON,
     UpdateDashboardResponseToJSON,
 } from '../models/UpdateDashboardResponse.js';
+import {
+    type UpdateDashboardShareRequest,
+    UpdateDashboardShareRequestFromJSON,
+    UpdateDashboardShareRequestToJSON,
+} from '../models/UpdateDashboardShareRequest.js';
+import {
+    type UpdateDashboardShareResponse,
+    UpdateDashboardShareResponseFromJSON,
+    UpdateDashboardShareResponseToJSON,
+} from '../models/UpdateDashboardShareResponse.js';
 
 export interface CreateDashboardOperationRequest {
     /**
@@ -177,6 +192,13 @@ export interface GetSharedDashboardTelemetryRequest {
     window: GetSharedDashboardTelemetryWindowEnum;
 }
 
+export interface GetSharedEmbedRequest {
+    /**
+     * A dashboard share link ID: `shr_<zone>_…`
+     */
+    shareId: string;
+}
+
 export interface ListDashboardsRequest {
     /**
      * The team the request acts on
@@ -209,6 +231,21 @@ export interface UpdateDashboardOperationRequest {
      * The ETag you last read. The request is refused with 412 when the resource has changed since; omit it to apply the change regardless.
      */
     ifMatch?: string;
+}
+
+export interface UpdateDashboardShareOperationRequest {
+    /**
+     * The team the request acts on
+     */
+    teamId: string;
+    /**
+     * A dashboard ID: `dsh_<zone>_…`; also accepts the legacy `dash_…`
+     */
+    dashboardId: string;
+    /**
+     * 
+     */
+    updateDashboardShareRequest: UpdateDashboardShareRequest;
 }
 
 /**
@@ -800,6 +837,53 @@ export class DashboardsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for getSharedEmbed without sending the request
+     */
+    async getSharedEmbedRequestOpts(requestParameters: GetSharedEmbedRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['shareId'] == null) {
+            throw new runtime.RequiredError(
+                'shareId',
+                'Required parameter "shareId" was null or undefined when calling getSharedEmbed().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/v1/shared/embeds/{shareId}`;
+        urlPath = urlPath.replace('{shareId}', encodeURIComponent(String(requestParameters['shareId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Answers `share_not_found` alike for an unknown or revoked link, one no site may embed and a team whose plan doesn\'t include embedding.
+     * Read which sites may embed a shared dashboard
+     */
+    async getSharedEmbedRaw(requestParameters: GetSharedEmbedRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetSharedEmbedResponse>> {
+        const requestOptions = await this.getSharedEmbedRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetSharedEmbedResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Answers `share_not_found` alike for an unknown or revoked link, one no site may embed and a team whose plan doesn\'t include embedding.
+     * Read which sites may embed a shared dashboard
+     */
+    async getSharedEmbed(requestParameters: GetSharedEmbedRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetSharedEmbedResponse> {
+        const response = await this.getSharedEmbedRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for listDashboards without sending the request
      */
     async listDashboardsRequestOpts(requestParameters: ListDashboardsRequest): Promise<runtime.RequestOpts> {
@@ -977,6 +1061,79 @@ export class DashboardsApi extends runtime.BaseAPI {
      */
     async updateDashboard(requestParameters: UpdateDashboardOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UpdateDashboardResponse> {
         const response = await this.updateDashboardRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for updateDashboardShare without sending the request
+     */
+    async updateDashboardShareRequestOpts(requestParameters: UpdateDashboardShareOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['teamId'] == null) {
+            throw new runtime.RequiredError(
+                'teamId',
+                'Required parameter "teamId" was null or undefined when calling updateDashboardShare().'
+            );
+        }
+
+        if (requestParameters['dashboardId'] == null) {
+            throw new runtime.RequiredError(
+                'dashboardId',
+                'Required parameter "dashboardId" was null or undefined when calling updateDashboardShare().'
+            );
+        }
+
+        if (requestParameters['updateDashboardShareRequest'] == null) {
+            throw new runtime.RequiredError(
+                'updateDashboardShareRequest',
+                'Required parameter "updateDashboardShareRequest" was null or undefined when calling updateDashboardShare().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiToken", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/teams/{teamId}/dashboards/{dashboardId}/share`;
+        urlPath = urlPath.replace('{teamId}', encodeURIComponent(String(requestParameters['teamId'])));
+        urlPath = urlPath.replace('{dashboardId}', encodeURIComponent(String(requestParameters['dashboardId'])));
+
+        return {
+            path: urlPath,
+            method: 'PATCH',
+            headers: headerParameters,
+            query: queryParameters,
+            body: UpdateDashboardShareRequestToJSON(requestParameters['updateDashboardShareRequest']),
+        };
+    }
+
+    /**
+     * Replaces the list on the live share link. An empty list stops every site from embedding it; the link itself keeps working.
+     * Set the sites that may embed a shared dashboard
+     */
+    async updateDashboardShareRaw(requestParameters: UpdateDashboardShareOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UpdateDashboardShareResponse>> {
+        const requestOptions = await this.updateDashboardShareRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => UpdateDashboardShareResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Replaces the list on the live share link. An empty list stops every site from embedding it; the link itself keeps working.
+     * Set the sites that may embed a shared dashboard
+     */
+    async updateDashboardShare(requestParameters: UpdateDashboardShareOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UpdateDashboardShareResponse> {
+        const response = await this.updateDashboardShareRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
