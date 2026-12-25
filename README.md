@@ -7,6 +7,17 @@
 TypeScript client for the Qualithm Platform API, generated from its OpenAPI spec. Every operation
 and type comes from the spec the API serves, so the client changes when the API does.
 
+<!-- hub:about:start -->
+
+[Qualithm](https://qualithm.com) connects what you build, secures it and keeps it running, from
+prototype to production. To build with it, start from the [docs](https://docs.qualithm.com).
+
+<!-- hub:about:end -->
+
+<!-- hub:claims:start -->
+
+<!-- hub:claims:end -->
+
 ## Features
 
 - **Every management operation** — one typed method per operation, grouped by resource
@@ -187,6 +198,20 @@ bun run test
 bun run build
 ```
 
+## Support
+
+<!-- hub:support:start -->
+
+For help, email [support@qualithm.com](mailto:support@qualithm.com). Report a vulnerability
+privately, with
+[the report form](https://github.com/qualithm/platform-sdk-js/security/advisories/new).
+
+<!-- hub:support:end -->
+
 ## License
 
 Apache-2.0
+
+<!-- hub:licence:start -->
+
+<!-- hub:licence:end -->
