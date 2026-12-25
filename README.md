@@ -11,6 +11,7 @@ and type comes from the spec the API serves, so the client changes when the API 
 
 - **Every management operation** — one typed method per operation, grouped by resource
   (`DevicesApi`, `AutomationsApi`, …), with the spec's names
+- **Live events** — a team's or a shared dashboard's event stream, read with `for await`
 - **One error type** — every failure is a `PlatformError` carrying the API's stable `code`
 - **Configured from the environment** — `QUALITHM_API_TOKEN` and `QUALITHM_API_URL`
 - **No dependencies** — runs on the global `fetch` in Bun, Node.js 20+ and Deno
@@ -86,6 +87,31 @@ do {
 } while (cursor !== undefined)
 ```
 
+### Read the event stream
+
+A team's live events arrive as Server-Sent Events, so read them with `platform.streamEvents`, not
+the generated `EventsApi.streamEvents`. Branch on `event`, and `data` has that event's type. Leaving
+the loop closes the stream, and so does `close()`:
+
+```ts
+for await (const e of platform.streamEvents(teamId)) {
+  if (e.event === "device.state") {
+    console.log(e.data.deviceId, e.data.online)
+  } else if (e.event === "automation.run") {
+    console.log(e.data.automationId, e.data.status)
+  }
+}
+```
+
+The stream doesn't reconnect. It ends after `sse:close`: open a new one, unless an `sse:error` came
+first. A stream that drops before `sse:close`, or sends nothing for 45 seconds, throws a
+`PlatformError`: reconnect then too. Missed events aren't replayed, so read the state you show again
+after reconnecting. An event this version doesn't know yet has `event` `"unknown"`, with its own
+`name` and its `data` as text.
+
+A shared dashboard's stream reads the same way, with its share link's token:
+`platform.streamSharedDashboardEvents(shareToken)`.
+
 ### Error Handling
 
 Every failure is a `PlatformError`. Branch on `code`, never on `message`. A code this version
@@ -149,7 +175,7 @@ here with the new spec and the regenerated code whenever its API changes. To reg
 bun run generate
 ```
 
-The hand-written layer is `src/client.ts` and `src/error.ts`.
+The hand-written layer is `src/client.ts`, `src/error.ts` and `src/event-stream.ts`.
 
 ### Checks
 
