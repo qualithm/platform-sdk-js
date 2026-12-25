@@ -49,23 +49,32 @@ function sendable(token: string, problem: string): string {
 }
 
 /**
- * Turns a request that failed to send into a `PlatformError`, and refuses one whose own
- * `Authorization`, such as a share link's token, can't be sent.
+ * Sends with `send`, or the global `fetch`, unless the request's own `Authorization`, such as a
+ * share link's token, can't be sent. Last before the request, so it sees what every hook set.
  */
-const raiseRequestErrors: Middleware = {
-  // eslint-disable-next-line @typescript-eslint/require-await -- the runtime awaits this hook
-  async pre({ init: { headers } }) {
-    const entries = headers instanceof Headers ? [] : Object.entries(headers ?? {})
-    for (const [name, value] of entries) {
+function refusingMalformedTokens(send: FetchAPI | undefined): FetchAPI {
+  return async (input, init) => {
+    const headers = init?.headers ?? {}
+    const pairs: Iterable<unknown[]> =
+      Symbol.iterator in headers ? headers : Object.entries(headers)
+    for (const [name, value] of pairs) {
       // `Headers` drops only these around a value.
       const sent = String(value).replace(/^[\t\n\r ]+|[\t\n\r ]+$/g, "")
-      if (name.toLowerCase() === "authorization" && !/^[\x20-\x7e]*$/.test(sent)) {
+      if (String(name).toLowerCase() === "authorization" && !/^[\x20-\x7e]*$/.test(sent)) {
         throw new PlatformError("token malformed: copy it again", "unauthorized", 0)
       }
     }
-  },
+    return (send ?? fetch)(input, init)
+  }
+}
+
+/** Turns a request that failed to send into a `PlatformError`. */
+const raiseRequestErrors: Middleware = {
   // eslint-disable-next-line @typescript-eslint/require-await -- the runtime awaits this hook
   async onError({ error }) {
+    if (error instanceof PlatformError) {
+      throw error
+    }
     const cause = error instanceof Error ? error : new Error(String(error))
     throw new PlatformError(`request failed: ${cause.message.toLowerCase()}`, "unknown", 0, {
       cause
@@ -120,7 +129,7 @@ export class PlatformClient {
     const shared = {
       basePath: baseUrl,
       accessToken: sendable(token, "api token malformed: copy it again"),
-      ...(config.fetch === undefined ? {} : { fetchApi: config.fetch })
+      fetchApi: refusingMalformedTokens(config.fetch)
     }
     this.configuration = new Configuration({ ...shared, middleware: [raisePlatformErrors] })
     this.streaming = new Configuration({ ...shared, middleware: [raiseRequestErrors] })
