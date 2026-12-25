@@ -1,5 +1,5 @@
 /**
- * Check the client against a live API: list the team's devices, create a scope that a retry can't
+ * Check the client against a live API: list the team's devices, open its event stream, create a scope that a retry can't
  * duplicate, and page through a list. It deletes the scopes it creates.
  *
  *   QUALITHM_API_TOKEN=qm_tok_... bun run example examples/smoke.ts
@@ -29,6 +29,12 @@ async function smoke(platform: PlatformClient): Promise<void> {
 
   const devices = await platform.api(DevicesApi).listDevices({ teamId, limit: 20 })
   process.stdout.write(`listed ${String(devices.data.items.length)} devices\n`)
+
+  for await (const { event } of platform.streamEvents(teamId)) {
+    expect(event === "sse:open", `the event stream began with ${event}`)
+    process.stdout.write("opened the event stream\n")
+    break
+  }
 
   const created = new Set<string>()
   const create = async (
