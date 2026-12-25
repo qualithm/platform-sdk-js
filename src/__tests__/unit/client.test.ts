@@ -134,9 +134,17 @@ describe("PlatformClient", () => {
     const { fetch, calls } = stubFetch(200, { data: {} })
     const dashboards = new PlatformClient({ token: "qm_tok_test", fetch }).api(DashboardsApi)
     for (const token of ["shr_secret\nx", "shr_secret\n\u00a0", "shr_secret\u20ac"]) {
-      for (const name of ["Authorization", "authorization"]) {
-        const error: unknown = await dashboards
-          .getSharedDashboard({ headers: { [name]: `Share ${token}` } })
+      const value = `Share ${token}`
+      const pairs = [["Authorization", value]] as unknown as Record<string, string>
+      for (const headers of [{ Authorization: value }, { authorization: value }, pairs, null]) {
+        const api =
+          headers === null
+            ? dashboards.withPreMiddleware(async ({ url, init }) =>
+                Promise.resolve({ url, init: { ...init, headers: { Authorization: value } } })
+              )
+            : dashboards
+        const error: unknown = await api
+          .getSharedDashboard(headers === null ? undefined : { headers })
           .then(
             () => undefined,
             (reason: unknown) => reason
@@ -151,6 +159,17 @@ describe("PlatformClient", () => {
     expect(calls).toHaveLength(0)
     await dashboards.getSharedDashboardRaw({ headers: { Authorization: "Share shr_ok\n" } })
     expect(calls).toHaveLength(1)
+  })
+
+  it("sends with the global fetch when given none", async () => {
+    const { fetch, calls } = stubFetch(200, {})
+    vi.stubGlobal("fetch", fetch)
+    try {
+      await new PlatformClient({ token: "qm_tok_test" }).configuration.fetchApi?.("https://x.test/")
+    } finally {
+      vi.unstubAllGlobals()
+    }
+    expect(calls.map((call) => call.url)).toEqual(["https://x.test/"])
   })
 
   it("sends a token without the line break around it", async () => {
