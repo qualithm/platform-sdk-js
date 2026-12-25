@@ -1,4 +1,10 @@
 import { errorFromResponse, PlatformError } from "./error.js"
+import { EventStream, type SharedDashboardEvent, type TeamEvent } from "./event-stream.js"
+import { DashboardsApi, EventsApi } from "./generated/apis/index.js"
+import {
+  StreamEvents200ResponseFromJSON,
+  StreamSharedDashboardEvents200ResponseFromJSON
+} from "./generated/models/index.js"
 import { type BaseAPI, Configuration, type FetchAPI, type Middleware } from "./generated/runtime.js"
 
 /** The production API; `QUALITHM_API_URL` or `baseUrl` points the client elsewhere. */
@@ -30,20 +36,25 @@ function trimTrailingSlashes(url: string): string {
   return url.slice(0, end)
 }
 
-/** Turns every error response and failed request into a `PlatformError`. */
-const raisePlatformErrors: Middleware = {
-  async post({ response }) {
-    if (!response.ok) {
-      throw await errorFromResponse(response)
-    }
-    return response
-  },
+/** Turns a request that failed to send into a `PlatformError`. */
+const raiseRequestErrors: Middleware = {
   // eslint-disable-next-line @typescript-eslint/require-await -- the runtime awaits this hook
   async onError({ error }) {
     const cause = error instanceof Error ? error : new Error(String(error))
     throw new PlatformError(`request failed: ${cause.message.toLowerCase()}`, "unknown", 0, {
       cause
     })
+  }
+}
+
+/** Turns every error response and failed request into a `PlatformError`. */
+const raisePlatformErrors: Middleware = {
+  ...raiseRequestErrors,
+  async post({ response }) {
+    if (!response.ok) {
+      throw await errorFromResponse(response)
+    }
+    return response
   }
 }
 
@@ -59,6 +70,8 @@ const raisePlatformErrors: Middleware = {
 export class PlatformClient {
   /** The generated client configuration every API class shares. */
   readonly configuration: Configuration
+  /** Without a `post` hook: the runtime clones each response for one, which buffers a stream. */
+  private readonly streaming: Configuration
   private readonly apis = new Map<ApiClass<BaseAPI>, BaseAPI>()
 
   /**
@@ -78,12 +91,13 @@ export class PlatformClient {
     const baseUrl = trimTrailingSlashes(
       config.baseUrl ?? env("QUALITHM_API_URL") ?? DEFAULT_BASE_URL
     )
-    this.configuration = new Configuration({
+    const shared = {
       basePath: baseUrl,
       accessToken: token,
-      middleware: [raisePlatformErrors],
       ...(config.fetch === undefined ? {} : { fetchApi: config.fetch })
-    })
+    }
+    this.configuration = new Configuration({ ...shared, middleware: [raisePlatformErrors] })
+    this.streaming = new Configuration({ ...shared, middleware: [raiseRequestErrors] })
   }
 
   /**
@@ -99,5 +113,47 @@ export class PlatformClient {
       this.apis.set(apiClass, instance)
     }
     return instance as T
+  }
+
+  /**
+   * The team's live event stream: each `device.state` and `automation.run` as it happens, with the
+   * `sse:*` events that run the stream. Use it instead of the generated `EventsApi.streamEvents`,
+   * which can't read a stream.
+   *
+   * @param teamId - the team the token belongs to
+   * @returns the stream, which connects when it is first read
+   */
+  streamEvents(teamId: string): EventStream<TeamEvent> {
+    return new EventStream<TeamEvent>(
+      async (init) => new EventsApi(this.streaming).streamEventsRaw({ teamId }, init),
+      StreamEvents200ResponseFromJSON
+    )
+  }
+
+  /**
+   * A shared dashboard's live event stream, authenticated with its share link's token instead of
+   * this client's API token.
+   *
+   * @param shareToken - the share link's token
+   * @returns the stream, which connects when it is first read
+   * @throws {PlatformError} with code `unauthorized` when the token has characters none can have
+   */
+  streamSharedDashboardEvents(shareToken: string): EventStream<SharedDashboardEvent> {
+    // Checked here, since `fetch` quotes a header it refuses in its error.
+    if (!/^[\x21-\x7e]+$/.test(shareToken)) {
+      throw new PlatformError(
+        "share token malformed: copy it from the link again",
+        "unauthorized",
+        0
+      )
+    }
+    return new EventStream<SharedDashboardEvent>(
+      async (init) =>
+        new DashboardsApi(this.streaming).streamSharedDashboardEventsRaw(async (request) => {
+          request.init.headers = { ...request.init.headers, Authorization: `Share ${shareToken}` }
+          return init(request)
+        }),
+      StreamSharedDashboardEvents200ResponseFromJSON
+    )
   }
 }
