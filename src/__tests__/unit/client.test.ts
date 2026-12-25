@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
+  DashboardsApi,
   DEFAULT_BASE_URL,
   DevicesApi,
   HealthApi,
@@ -105,6 +106,58 @@ describe("PlatformClient", () => {
         "api token missing: pass token or set QUALITHM_API_TOKEN"
       )
     }
+  })
+
+  it("refuses a malformed token without sending or quoting it", () => {
+    const { fetch, calls } = stubFetch(200, {})
+    for (const token of [
+      "qm_tok_secret\nx",
+      "qm_tok_secret\0x",
+      "qm_tok_secret\u20ac",
+      "a b",
+      " "
+    ]) {
+      let error: unknown
+      try {
+        new PlatformClient({ token, fetch })
+      } catch (caught) {
+        error = caught
+      }
+      expect(error).toMatchObject({ code: "unauthorized", status: 0 })
+      expect((error as PlatformError).message).toBe("api token malformed: copy it again")
+      expect((error as PlatformError).cause).toBeUndefined()
+    }
+    expect(calls).toHaveLength(0)
+  })
+
+  it("refuses a malformed token passed for one request", async () => {
+    const { fetch, calls } = stubFetch(200, { data: {} })
+    const dashboards = new PlatformClient({ token: "qm_tok_test", fetch }).api(DashboardsApi)
+    for (const token of ["shr_secret\nx", "shr_secret\n\u00a0", "shr_secret\u20ac"]) {
+      for (const name of ["Authorization", "authorization"]) {
+        const error: unknown = await dashboards
+          .getSharedDashboard({ headers: { [name]: `Share ${token}` } })
+          .then(
+            () => undefined,
+            (reason: unknown) => reason
+          )
+        expect(error).toMatchObject({
+          code: "unauthorized",
+          message: "token malformed: copy it again"
+        })
+        expect((error as PlatformError).cause).toBeUndefined()
+      }
+    }
+    expect(calls).toHaveLength(0)
+    await dashboards.getSharedDashboardRaw({ headers: { Authorization: "Share shr_ok\n" } })
+    expect(calls).toHaveLength(1)
+  })
+
+  it("sends a token without the line break around it", async () => {
+    const { fetch, calls } = stubFetch(200, { data: { items: [], nextCursor: null } })
+    const platform = new PlatformClient({ token: "qm_tok_test\r\n", fetch })
+    await platform.api(DevicesApi).listDevices({ teamId })
+    expect(new Headers(calls[0]?.init.headers).get("Authorization")).toBe("Bearer qm_tok_test")
   })
 
   it("creates each API class once", () => {
