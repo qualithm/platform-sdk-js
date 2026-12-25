@@ -36,8 +36,34 @@ function trimTrailingSlashes(url: string): string {
   return url.slice(0, end)
 }
 
-/** Turns a request that failed to send into a `PlatformError`. */
+/**
+ * A token as a header can carry it, without the space around it. Checked before any request, since
+ * `fetch` quotes a header it refuses in its error.
+ */
+function sendable(token: string, problem: string): string {
+  const trimmed = token.trim()
+  if (!/^[\x21-\x7e]+$/.test(trimmed)) {
+    throw new PlatformError(problem, "unauthorized", 0)
+  }
+  return trimmed
+}
+
+/**
+ * Turns a request that failed to send into a `PlatformError`, and refuses one whose own
+ * `Authorization`, such as a share link's token, can't be sent.
+ */
 const raiseRequestErrors: Middleware = {
+  // eslint-disable-next-line @typescript-eslint/require-await -- the runtime awaits this hook
+  async pre({ init: { headers } }) {
+    const entries = headers instanceof Headers ? [] : Object.entries(headers ?? {})
+    for (const [name, value] of entries) {
+      // `Headers` drops only these around a value.
+      const sent = String(value).replace(/^[\t\n\r ]+|[\t\n\r ]+$/g, "")
+      if (name.toLowerCase() === "authorization" && !/^[\x20-\x7e]*$/.test(sent)) {
+        throw new PlatformError("token malformed: copy it again", "unauthorized", 0)
+      }
+    }
+  },
   // eslint-disable-next-line @typescript-eslint/require-await -- the runtime awaits this hook
   async onError({ error }) {
     const cause = error instanceof Error ? error : new Error(String(error))
@@ -77,7 +103,7 @@ export class PlatformClient {
   /**
    * @param config - token, base URL and `fetch`; each falls back to its default
    * @throws {PlatformError} with code `unauthorized` when no token is given or set in
-   *   `QUALITHM_API_TOKEN`
+   *   `QUALITHM_API_TOKEN`, or it has characters no token has
    */
   constructor(config: PlatformClientConfig = {}) {
     const token = config.token ?? env("QUALITHM_API_TOKEN")
@@ -93,7 +119,7 @@ export class PlatformClient {
     )
     const shared = {
       basePath: baseUrl,
-      accessToken: token,
+      accessToken: sendable(token, "api token malformed: copy it again"),
       ...(config.fetch === undefined ? {} : { fetchApi: config.fetch })
     }
     this.configuration = new Configuration({ ...shared, middleware: [raisePlatformErrors] })
@@ -139,18 +165,11 @@ export class PlatformClient {
    * @throws {PlatformError} with code `unauthorized` when the token has characters none can have
    */
   streamSharedDashboardEvents(shareToken: string): EventStream<SharedDashboardEvent> {
-    // Checked here, since `fetch` quotes a header it refuses in its error.
-    if (!/^[\x21-\x7e]+$/.test(shareToken)) {
-      throw new PlatformError(
-        "share token malformed: copy it from the link again",
-        "unauthorized",
-        0
-      )
-    }
+    const token = sendable(shareToken, "share token malformed: copy it from the link again")
     return new EventStream<SharedDashboardEvent>(
       async (init) =>
         new DashboardsApi(this.streaming).streamSharedDashboardEventsRaw(async (request) => {
-          request.init.headers = { ...request.init.headers, Authorization: `Share ${shareToken}` }
+          request.init.headers = { ...request.init.headers, Authorization: `Share ${token}` }
           return init(request)
         }),
       StreamSharedDashboardEvents200ResponseFromJSON
