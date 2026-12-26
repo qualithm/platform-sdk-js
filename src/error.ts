@@ -65,7 +65,8 @@ export const platformErrorCodes = [
   "authority_limit",
   "event_streams_limited",
   "idempotency_reply_withheld",
-  "billing_shared"
+  "billing_shared",
+  "device_commands_limited"
 ] as const
 
 /** A code from {@link platformErrorCodes}, or `unknown` for one this client version doesn't know. */
