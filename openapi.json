@@ -205,6 +205,28 @@
       "exceeded": "The publish is dropped, with PUBACK `0x99` Payload format invalid at QoS 1"
     },
     {
+      "id": "device.enumOption",
+      "kind": "size",
+      "name": "Option of an `enum` capability",
+      "value": {
+        "max": 256,
+        "unit": "characters"
+      },
+      "appliesTo": "One option in a manifest",
+      "exceeded": "That capability is not added, or stays as it was if the device already has it; the rest of the manifest applies"
+    },
+    {
+      "id": "device.commandPayload",
+      "kind": "size",
+      "name": "Command payload",
+      "value": {
+        "max": 4096,
+        "unit": "bytes"
+      },
+      "appliesTo": "One command's payload, as JSON",
+      "exceeded": "`400` with `bad_request`"
+    },
+    {
       "id": "device.tags",
       "kind": "size",
       "name": "Tags on a device or capability",
@@ -472,6 +494,22 @@
       },
       "appliesTo": "One offline device",
       "exceeded": "A newer command fails at once"
+    },
+    {
+      "id": "team.commandsWaiting",
+      "kind": "count",
+      "name": "Commands waiting for a team's devices",
+      "value": {
+        "byPlan": {
+          "free": 90,
+          "plus": 2000,
+          "pro": 2000,
+          "max": 2000
+        },
+        "unit": "commands"
+      },
+      "appliesTo": "One team's queued, sending and held commands",
+      "exceeded": "`429` with `device_commands_limited` and `Retry-After`"
     },
     {
       "id": "mqtt.commandFilters",
@@ -5928,6 +5966,7 @@
         "operationId": "createDeviceCommand",
         "x-qualithm-audience": "management",
         "summary": "Send a command to a device",
+        "description": "Queues the command; it is sent at once, or when an offline device reconnects within its window. A device gets its commands one at a time, in the order they were queued: each goes once every earlier one was sent, failed or expired. When the service restarts, is overloaded or has a fault, a later one can still go first, so don't rely on the order alone for safety. A team can have 90 commands waiting on a plan that limits connected devices, and 2,000 on any other; past that a new one gets `429` with `device_commands_limited` and `Retry-After`. A repeat of a `dedupKey` already queued is never refused for it.",
         "tags": [
           "Commands"
         ],
@@ -11297,7 +11336,8 @@
           "authority_limit",
           "event_streams_limited",
           "idempotency_reply_withheld",
-          "billing_shared"
+          "billing_shared",
+          "device_commands_limited"
         ],
         "description": "A stable machine code. Branch on it, never on `message`; decode an unknown value to a fallback."
       },
