@@ -6815,7 +6815,7 @@
         "operationId": "getHealthz",
         "x-qualithm-audience": "infra",
         "summary": "Check that the platform can serve",
-        "description": "Probes the datastore, the readings store and the event bus. Requests share one probe pass, and its verdict answers for 3 seconds, so a change can take that long to show. Answers with a bare `HealthStatus`, not the envelope: 200 with `status: ok`, or 503 with `status: down` and the first failing `subsystem`.",
+        "description": "Probes the datastore, the readings store and the event bus. Requests share one probe pass, and its verdict answers for 3 seconds, so a change can take that long to show. A subsystem reads as down once it has failed for 45 seconds, so a restart or a short stall doesn't show. Answers with a bare `HealthStatus`, not the envelope: 200 with `status: ok`, or 503 with `status: down` and the first `subsystem` that is down.",
         "tags": [
           "Health"
         ],
@@ -16402,7 +16402,7 @@
             ]
           },
           "subsystem": {
-            "description": "The first subsystem that failed its probe; set only when `down`",
+            "description": "The first subsystem that is down; set only when `down`",
             "$ref": "#/components/schemas/HealthSubsystem"
           }
         },
