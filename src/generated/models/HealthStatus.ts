@@ -32,7 +32,7 @@ export interface HealthStatus {
      */
     status: HealthStatusStatusEnum;
     /**
-     * The first subsystem that failed its probe; set only when `down`
+     * The first subsystem that is down; set only when `down`
      */
     subsystem?: HealthSubsystem;
 }
