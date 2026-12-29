@@ -24,7 +24,7 @@ export interface CreateAutomationRunResponseData {
      */
     id: string;
     /**
-     * `pending` when queued: the run's own URL has its current status
+     * `pending` when queued: the run's own URL has its current status. `limited` when a webhook started it after the team used its month's runs, so it won't run
      */
     status: CreateAutomationRunResponseDataStatusEnum;
 }
