@@ -12052,7 +12052,7 @@
             "items": {
               "$ref": "#/components/schemas/Zone"
             },
-            "description": "Every zone, open zones first"
+            "description": "Every zone: open zones first, nearest to the caller first. A scope created without a zone gets the first open one"
           }
         },
         "required": [
@@ -18395,7 +18395,7 @@
             "description": "2 to 64 characters. Starts with a letter, then letters, digits, spaces, and single `.`, `'` or `-` inside a word"
           },
           "zone": {
-            "description": "Required for a top-level scope; a child takes its parent's zone",
+            "description": "Where a top-level scope's devices connect and their data is kept. Without one, it gets the open zone nearest the caller, the first `GET /v1/zones` lists. A child takes its parent's zone",
             "$ref": "#/components/schemas/ZoneId"
           },
           "parentId": {
@@ -18408,7 +18408,7 @@
         "required": [
           "name"
         ],
-        "description": "A name, and either a zone or a parent"
+        "description": "A name, with a zone for a top-level scope or a parent for a child"
       },
       "AcceptInviteResponse": {
         "type": "object",

@@ -32,7 +32,7 @@ export interface ZoneList {
      */
     api: string;
     /**
-     * Every zone, open zones first
+     * Every zone: open zones first, nearest to the caller first. A scope created without a zone gets the first open one
      */
     zones: Array<Zone>;
 }

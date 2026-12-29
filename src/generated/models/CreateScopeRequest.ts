@@ -22,7 +22,7 @@ import {
 } from './ZoneId.js';
 
 /**
- * A name, and either a zone or a parent
+ * A name, with a zone for a top-level scope or a parent for a child
  * @export
  * @interface CreateScopeRequest
  */
@@ -32,7 +32,7 @@ export interface CreateScopeRequest {
      */
     name: string;
     /**
-     * Required for a top-level scope; a child takes its parent's zone
+     * Where a top-level scope's devices connect and their data is kept. Without one, it gets the open zone nearest the caller, the first `GET /v1/zones` lists. A child takes its parent's zone
      */
     zone?: ZoneId;
     /**
