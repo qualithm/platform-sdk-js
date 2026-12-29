@@ -29,7 +29,7 @@ export interface AutomationWebhookPayloadTrigger {
      */
     scopeId?: string;
     /**
-     * An event trigger's telemetry topic
+     * The topic the device published on, for an event trigger: `telemetry`, or `command/<capability>` for its response to a command
      */
     topic?: string;
     /**
