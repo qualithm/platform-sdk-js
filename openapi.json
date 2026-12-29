@@ -6334,7 +6334,7 @@
         "operationId": "createDevice",
         "x-qualithm-audience": "management",
         "summary": "Create a device in a scope",
-        "description": "`409` with `device_limit` when the team already holds its plan's most live devices (1,000 on Free, 100,000 on a paid plan), or `name_taken` when another live device in the scope has the name.",
+        "description": "`409` with `device_limit` when the team already holds as many live devices as it can (1,000 on Free, 100,000 on a paid plan, or more if Qualithm raised it), or `name_taken` when another live device in the scope has the name.",
         "tags": [
           "Devices"
         ],
@@ -13317,6 +13317,10 @@
           },
           "passed": {
             "type": "boolean"
+          },
+          "breachOpen": {
+            "description": "Set when the reading passes but the automation would not fire: it runs once per breach, and this device's breach is still open. It fires again after a reading that doesn't pass.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -17921,7 +17925,7 @@
                   "skipped",
                   "limited"
                 ],
-                "description": "`pending` when queued: the run's own URL has its current status"
+                "description": "`pending` when queued: the run's own URL has its current status. `limited` when a webhook started it after the team used its month's runs, so it won't run"
               }
             },
             "required": [
@@ -18094,7 +18098,7 @@
                   "skipped",
                   "limited"
                 ],
-                "description": "`pending` when queued: the run's own URL has its current status"
+                "description": "`pending` when queued: the run's own URL has its current status. `limited` when a webhook started it after the team used its month's runs, so it won't run"
               }
             },
             "required": [

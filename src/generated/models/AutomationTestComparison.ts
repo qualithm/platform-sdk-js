@@ -43,6 +43,10 @@ export interface AutomationTestComparison {
      * 
      */
     passed: boolean;
+    /**
+     * Set when the reading passes but the automation would not fire: it runs once per breach, and this device's breach is still open. It fires again after a reading that doesn't pass.
+     */
+    breachOpen?: boolean;
 }
 
 
@@ -89,6 +93,7 @@ export function AutomationTestComparisonFromJSONTyped(json: any, ignoreDiscrimin
         'expected': json['expected'],
         'actual': json['actual'],
         'passed': json['passed'],
+        'breachOpen': json['breachOpen'] == null ? undefined : json['breachOpen'],
     };
 }
 
@@ -109,6 +114,7 @@ export function AutomationTestComparisonToJSONTyped(value?: AutomationTestCompar
         'expected': value['expected'],
         'actual': value['actual'],
         'passed': value['passed'],
+        'breachOpen': value['breachOpen'],
     };
 }
 
