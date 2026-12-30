@@ -59,6 +59,10 @@ export interface Dashboard {
      * UTC time, RFC 3339
      */
     updatedAt: Date;
+    /**
+     * Whether it has a share link; on a plan without sharing the link is kept but doesn't open
+     */
+    shared: boolean;
 }
 
 /**
@@ -73,6 +77,7 @@ export function instanceOfDashboard(value: object): value is Dashboard {
     if (!('payload' in value) || value['payload'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
+    if (!('shared' in value) || value['shared'] === undefined) return false;
     return true;
 }
 
@@ -94,6 +99,7 @@ export function DashboardFromJSONTyped(json: any, ignoreDiscriminator: boolean):
         'payload': ((json['payload'] as Array<any>).map(DashboardWidgetFromJSON)),
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
         'updatedAt': (json['updatedAt'] == null ? json['updatedAt'] : parseDateTime(json['updatedAt'])),
+        'shared': json['shared'],
     };
 }
 
@@ -116,6 +122,7 @@ export function DashboardToJSONTyped(value?: Dashboard | null, ignoreDiscriminat
         'payload': ((value['payload'] as Array<any>).map(DashboardWidgetToJSON)),
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'updatedAt': value['updatedAt'] == null ? value['updatedAt'] : serializeDateTime(value['updatedAt']),
+        'shared': value['shared'],
     };
 }
 
