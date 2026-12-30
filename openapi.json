@@ -13805,6 +13805,10 @@
             "format": "date-time",
             "description": "UTC time, RFC 3339",
             "example": "2026-10-26T09:30:00.000Z"
+          },
+          "shared": {
+            "type": "boolean",
+            "description": "Whether it has a share link; on a plan without sharing the link is kept but doesn't open"
           }
         },
         "required": [
@@ -13815,7 +13819,8 @@
           "name",
           "payload",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "shared"
         ]
       },
       "DashboardPage": {
