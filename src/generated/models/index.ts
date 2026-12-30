@@ -109,6 +109,7 @@ export * from './DevicePage.js';
 export * from './DeviceState.js';
 export * from './DeviceStateChange.js';
 export * from './DeviceStateChangeEvent.js';
+export * from './DeviceStateOlderMetricsValue.js';
 export * from './DeviceStatePage.js';
 export * from './DeviceStatePrimary.js';
 export * from './Enrollment.js';
