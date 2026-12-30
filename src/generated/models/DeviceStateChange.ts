@@ -13,6 +13,14 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime.js';
+import type { DeviceStateOlderMetricsValue } from './DeviceStateOlderMetricsValue.js';
+import {
+    DeviceStateOlderMetricsValueFromJSON,
+    DeviceStateOlderMetricsValueFromJSONTyped,
+    DeviceStateOlderMetricsValueToJSON,
+    DeviceStateOlderMetricsValueToJSONTyped,
+} from './DeviceStateOlderMetricsValue.js';
+
 /**
  * A device's current state, sent when it reports and when it goes offline. An offline device's event carries only `deviceId` and `online`.
  * @export
@@ -36,9 +44,13 @@ export interface DeviceStateChange {
      */
     lastSeenAt?: Date;
     /**
-     * Newest value per metric. Present while `online` is true
+     * The metrics of the device's latest reading. Present while `online` is true
      */
     metrics?: { [key: string]: number; };
+    /**
+     * Values reported shortly before the latest reading, which left them out, by metric. `metrics` never holds them. Each is kept until it is as old as the silence that marks a device offline; a stream sends nothing when that happens, so drop it by its `reportedAt`
+     */
+    olderMetrics?: { [key: string]: DeviceStateOlderMetricsValue; };
 }
 
 /**
@@ -65,6 +77,7 @@ export function DeviceStateChangeFromJSONTyped(json: any, ignoreDiscriminator: b
         'scopeId': json['scopeId'] == null ? undefined : json['scopeId'],
         'lastSeenAt': json['lastSeenAt'] == null ? undefined : (parseDateTime(json['lastSeenAt'])),
         'metrics': json['metrics'] == null ? undefined : json['metrics'],
+        'olderMetrics': json['olderMetrics'] == null ? undefined : (mapValues(json['olderMetrics'], DeviceStateOlderMetricsValueFromJSON)),
     };
 }
 
@@ -84,6 +97,7 @@ export function DeviceStateChangeToJSONTyped(value?: DeviceStateChange | null, i
         'scopeId': value['scopeId'],
         'lastSeenAt': value['lastSeenAt'] == null ? value['lastSeenAt'] : serializeDateTime(value['lastSeenAt']),
         'metrics': value['metrics'],
+        'olderMetrics': value['olderMetrics'] == null ? undefined : (mapValues(value['olderMetrics'], DeviceStateOlderMetricsValueToJSON)),
     };
 }
 
