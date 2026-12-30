@@ -20,6 +20,13 @@ import {
     DeviceStatePrimaryToJSON,
     DeviceStatePrimaryToJSONTyped,
 } from './DeviceStatePrimary.js';
+import type { DeviceStateOlderMetricsValue } from './DeviceStateOlderMetricsValue.js';
+import {
+    DeviceStateOlderMetricsValueFromJSON,
+    DeviceStateOlderMetricsValueFromJSONTyped,
+    DeviceStateOlderMetricsValueToJSON,
+    DeviceStateOlderMetricsValueToJSONTyped,
+} from './DeviceStateOlderMetricsValue.js';
 
 /**
  * 
@@ -44,9 +51,13 @@ export interface DeviceState {
      */
     lastSeenAt: Date;
     /**
-     * The device's current metrics
+     * The metrics of the device's latest reading
      */
     metrics: { [key: string]: number; };
+    /**
+     * Values reported shortly before the latest reading, which left them out, by metric. `metrics` never holds them. Each is kept until it is as old as the silence that marks a device offline; a stream sends nothing when that happens, so drop it by its `reportedAt`
+     */
+    olderMetrics?: { [key: string]: DeviceStateOlderMetricsValue; };
     /**
      * 
      */
@@ -81,6 +92,7 @@ export function DeviceStateFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'online': json['online'],
         'lastSeenAt': (json['lastSeenAt'] == null ? json['lastSeenAt'] : parseDateTime(json['lastSeenAt'])),
         'metrics': json['metrics'],
+        'olderMetrics': json['olderMetrics'] == null ? undefined : (mapValues(json['olderMetrics'], DeviceStateOlderMetricsValueFromJSON)),
         'primary': DeviceStatePrimaryFromJSON(json['primary']),
     };
 }
@@ -101,6 +113,7 @@ export function DeviceStateToJSONTyped(value?: DeviceState | null, ignoreDiscrim
         'online': value['online'],
         'lastSeenAt': value['lastSeenAt'] == null ? value['lastSeenAt'] : serializeDateTime(value['lastSeenAt']),
         'metrics': value['metrics'],
+        'olderMetrics': value['olderMetrics'] == null ? undefined : (mapValues(value['olderMetrics'], DeviceStateOlderMetricsValueToJSON)),
         'primary': DeviceStatePrimaryToJSON(value['primary']),
     };
 }

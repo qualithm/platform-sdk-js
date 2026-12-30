@@ -14198,7 +14198,33 @@
             "additionalProperties": {
               "type": "number"
             },
-            "description": "The device's current metrics"
+            "description": "The metrics of the device's latest reading"
+          },
+          "olderMetrics": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "description": "The metric's last value"
+                },
+                "reportedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it arrived",
+                  "example": "2026-10-26T09:30:00.000Z"
+                }
+              },
+              "required": [
+                "value",
+                "reportedAt"
+              ]
+            },
+            "description": "Values reported shortly before the latest reading, which left them out, by metric. `metrics` never holds them. Each is kept until it is as old as the silence that marks a device offline; a stream sends nothing when that happens, so drop it by its `reportedAt`"
           },
           "primary": {
             "anyOf": [
@@ -16286,7 +16312,7 @@
             "example": "2026-10-26T09:30:00.000Z"
           },
           "metrics": {
-            "description": "Newest value per metric. Present while `online` is true",
+            "description": "The metrics of the device's latest reading. Present while `online` is true",
             "type": "object",
             "propertyNames": {
               "type": "string"
@@ -16294,6 +16320,32 @@
             "additionalProperties": {
               "type": "number"
             }
+          },
+          "olderMetrics": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "description": "The metric's last value"
+                },
+                "reportedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it arrived",
+                  "example": "2026-10-26T09:30:00.000Z"
+                }
+              },
+              "required": [
+                "value",
+                "reportedAt"
+              ]
+            },
+            "description": "Values reported shortly before the latest reading, which left them out, by metric. `metrics` never holds them. Each is kept until it is as old as the silence that marks a device offline; a stream sends nothing when that happens, so drop it by its `reportedAt`"
           }
         },
         "required": [
@@ -16322,7 +16374,7 @@
             "example": "2026-10-26T09:30:00.000Z"
           },
           "metrics": {
-            "description": "Newest value of each metric the dashboard's widgets read. Present while `online` is true",
+            "description": "The latest reading's value of each metric the dashboard's widgets read. Present while `online` is true",
             "type": "object",
             "propertyNames": {
               "type": "string"
@@ -16330,6 +16382,32 @@
             "additionalProperties": {
               "type": "number"
             }
+          },
+          "olderMetrics": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "description": "The metric's last value"
+                },
+                "reportedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it arrived",
+                  "example": "2026-10-26T09:30:00.000Z"
+                }
+              },
+              "required": [
+                "value",
+                "reportedAt"
+              ]
+            },
+            "description": "Values reported shortly before the latest reading, which left them out, by metric. `metrics` never holds them. Each is kept until it is as old as the silence that marks a device offline; a stream sends nothing when that happens, so drop it by its `reportedAt`"
           }
         },
         "required": [
@@ -17173,6 +17251,32 @@
                         "type": "number"
                       },
                       "description": "The latest value of each metric the dashboard's widgets read"
+                    },
+                    "olderMetrics": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "number",
+                            "description": "The metric's last value"
+                          },
+                          "reportedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When it arrived",
+                            "example": "2026-10-26T09:30:00.000Z"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "reportedAt"
+                        ]
+                      },
+                      "description": "Values reported shortly before the latest reading, which left them out, by metric. `metrics` never holds them. Each is kept until it is as old as the silence that marks a device offline; a stream sends nothing when that happens, so drop it by its `reportedAt`"
                     }
                   },
                   "required": [
